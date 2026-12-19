@@ -112,15 +112,17 @@ S['stage6_ddr2']=('Stage 6 · DDR2: the big fridge for weights',[
  ('Result','5 layers bit-exact: 29,063,256 cyc = 581 ms'),
  ('Next step','1 word ≈ 0.4 µs → use 8-word bursts'),
 ],ORANGE)
-S['stage7_verify']=('Stage 7 · Verify and measure',[
- ('Golden answer','Python model says 31,412'),
- ('Chip answer','board says 31,412  → match ✔'),
- ('Check every output','one image: 0 wrong of 484,992'),
- ('Five images','0 wrong of 2,424,960  → BOARD PASS'),
- ('Time','29,063,256 cycles ÷ 50 MHz = 581.3 ms'),
- ('Power','Vivado: 1.432 W'),
- ('Energy','1.432 W × 0.581 s ≈ 0.83 J per image'),
- ('Accuracy','57 % / 85 %  (float 59 % / 86 %)'),
+S['stage7_verify']=('Stage 7 · Verify bottom-up, then measure',[
+ ('Python self-tests','test_pipeline, test_hw_order, verify_refs: pass'),
+ ('One PE','pe_p24_check: ALL PASS'),
+ ('Layer sim','25/25 bit-exact; conv3 xsim 0/64,896 wrong'),
+ ('Link sim','LINK PASS; a bad packet is rejected'),
+ ('Board stride-4','392 exact, 0 CRC errors, 0.12 ms'),
+ ('Board AlexNet','with DDR2: 5 layers bit-exact, 581 ms per image'),
+ ('Timing + size','WNS +0.188 ns @50 MHz; LUT 49,218 (78%)'),
+ ('Power + energy','1.43 W (~0.88 W DDR2) × 0.581 s ≈ 0.83 J'),
+ ('Accuracy','float 59/86 %  vs  int 57/85 %;  SQNR 50.9 → 17.0 dB'),
+ ('vs Eyeriss','~100× gap: mostly platform, not dataflow'),
 ],AQUA)
 for k,(t,st,c) in S.items(): stage(k,t,st,c)
 print('ok')
