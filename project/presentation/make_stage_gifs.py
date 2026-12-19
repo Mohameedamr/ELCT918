@@ -1,0 +1,111 @@
+import matplotlib; matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch
+from PIL import Image
+import io
+OUT='/home/user/elct918/project/presentation/'
+BLUE='#257de0'; ORANGE='#f47230'; AQUA='#00b894'; VIO='#6a4ce2'; INK='#191919'; INK2='#666666'; GRID='#d9d9d9'
+plt.rcParams.update({'font.family':'DejaVu Sans'})
+def img(fig):
+    b=io.BytesIO(); fig.savefig(b,format='png',dpi=100,facecolor='white'); plt.close(fig); b.seek(0); return Image.open(b).convert('RGB')
+def stage(name,title,steps,color):
+    """steps: list of (label, detail). Each frame adds one card; earlier cards stay."""
+    n=len(steps); frames=[]; durs=[]
+    rows=n; H=max(5.6,0.66*rows+1.3); W=11
+    for k in range(1,n+1):
+        fig=plt.figure(figsize=(W,H)); ax=fig.add_axes([0,0,1,1]); ax.set_xlim(0,W); ax.set_ylim(0,H); ax.axis('off')
+        ax.text(0.35,H-0.55,title,fontsize=16,weight='bold',color=INK)
+        top=H-1.1; h=0.54; gap=0.12
+        for i in range(n):
+            y=top-(i+1)*(h+gap)+gap
+            if i>=k: continue
+            cur=(i==k-1)
+            ax.add_patch(FancyBboxPatch((0.35,y),0.55,h,boxstyle='round,pad=0,rounding_size=0.25',fc=color if cur else '#9aa5b1',ec='none'))
+            ax.text(0.625,y+h/2,str(i+1),ha='center',va='center',color='white',fontsize=14,weight='bold')
+            ax.add_patch(FancyBboxPatch((1.05,y),W-1.4,h,boxstyle='round,pad=0,rounding_size=0.08',fc='#eef4fd' if cur else '#f6f7f9',ec=color if cur else 'none',lw=2))
+            lab,det=steps[i]
+            ax.text(1.2,y+h/2,lab,va='center',fontsize=15,weight='bold',color=INK)
+            ax.text(3.95,y+h/2,det,va='center',fontsize=14 if len(det)<=52 else 12.5,color=INK if cur else '#444444',family='DejaVu Sans Mono' if any(c.isdigit() for c in det) else 'DejaVu Sans')
+        frames.append(img(fig)); durs.append(1800)
+    durs[-1]=4000
+    pal=[f.convert('P',palette=Image.ADAPTIVE,colors=64) for f in frames]
+    pal[0].save(OUT+name+'.gif',save_all=True,append_images=pal[1:],duration=durs,loop=0)
+    frames[-1].save(OUT+name+'_final.png')
+S={}
+S['stage1_quantize']=('Stage 1 · Quantize: turn one weight and one pixel into integers',[
+ ('Float weight','w = 0.37'),
+ ('Scale by 2^14','0.37 × 16384 = 6062.08'),
+ ('Round','6062  (16-bit integer weight)'),
+ ('Scale the pixel','90 × 2^8 = 23040'),
+ ('Multiply 16×16 → 32 bit','6062 × 23040 = 139,668,480'),
+ ('Shift right 15','139,668,480 >> 15 = 4262'),
+ ('Accumulate in 20 bits','4262 + 3980 + … = 251,300  (16 bits would overflow)'),
+ ('Shift + ReLU','251,300 >> 3 = 31,412 → ReLU keeps 31,412'),
+ ('Save as golden','chip answer must equal 31,412 ✔'),
+],BLUE)
+S['stage2_mapping']=('Stage 2 · Mapping: who computes what on the PE array',[
+ ('Filter rows','F1 = [1 2 1]   F2 = [0 1 0]   F3 = [1 0 1]'),
+ ('Image rows 1–3','I1=[1 2 3 4 5]  I2=[2 2 2 2 2]  I3=[1 0 1 0 1]'),
+ ('Image rows 4–5','I4 = [3 1 3 1 3]   I5 = [0 1 0 1 0]'),
+ ('Column 1, PE 1','F1 on I1 = [8 12 16]'),
+ ('Column 1, PE 2','F2 on I2 = [2 2 2]'),
+ ('Column 1, PE 3','F3 on I3 = [2 0 2]'),
+ ('Column 1 → out row 1','[8 12 16] + [2 2 2] + [2 0 2] = [12 14 20]'),
+ ('Column 2 → out row 2','(I2–I4) [8 8 8] + [0 1 0] + [6 2 6] = [14 11 14]'),
+ ('Column 3 → out row 3','(I3–I5) [2 2 2] + [1 3 1] + [0 2 0] = [3 7 3]'),
+ ('All in parallel','real chip: 8 × 8 = 64 PEs; big layers run in tiles'),
+ ('Stride 4 (conv1)','polyphase: one stride-4 job = 4 stride-1 jobs'),
+],ORANGE)
+S['stage3_one_pe']=('Stage 3 · One PE: one filter row slides over one image row',[
+ ('Load filter (stays)','filter row = [1 2 1]  kept in the PE scratchpad'),
+ ('Stream image row','[3 1 4 1 5 9 2]'),
+ ('Window 1','1×3 + 2×1 + 1×4 = 9'),
+ ('Window 2','1×1 + 2×4 + 1×1 = 10'),
+ ('Window 3','1×4 + 2×1 + 1×5 = 11'),
+ ('Windows 4, 5','20, 25'),
+ ('Output psum row','[9 10 11 20 25]'),
+ ('Reuse the same image','2nd filter [0 1 0] → [1 4 1 5 9]  (p filters per PE)'),
+],AQUA)
+S['stage4_engine']=('Stage 4 · PE array + conv engine: a whole layer',[
+ ('ASSIGN','give each of the 8 array rows one (channel, filter row)'),
+ ('LOAD','copy filter rows into the 64 PE scratchpads'),
+ ('RUN','all 64 PEs compute together (lockstep)'),
+ ('Column adder tree','8 PE sums: 9 + 2 + 2 + … → 19-bit sum'),
+ ('20-bit accumulator','channel chunks add up: 12 + 14 + … (no overflow)'),
+ ('POST: ReLU','−120 → 0 ,  31,412 → 31,412'),
+ ('POST: shift + saturate','fit back into 16 bits'),
+ ('Max pool 3×3','max of [3 7 2 / 5 9 1 / 0 4 6] = 9'),
+ ('Layer done','e.g. conv3: 3,328,513 cycles, 64,896 outputs'),
+],VIO)
+S['stage5_link']=('Stage 5 · Link: Ethernet brings data, UART brings commands',[
+ ('Cut data into packets','≤ 1,472 bytes each, header: E9 | buffer | seq | address'),
+ ('Ethernet (100 Mb/s)','PC → board, UDP port 5005'),
+ ('CRC check','good packet → keep ;  bad packet → drop, PC resends'),
+ ('UART: P','PC sends "P" → board answers "E918" (alive)'),
+ ('UART: C','"C 5 13" → set layer register E = 13'),
+ ('UART: R','"R" → run the layer'),
+ ('UART: M','"M" → read 392 results back at 921,600 baud'),
+ ('Example run','9 packets, 0 CRC errors, 5,991 cycles, 392 outputs OK'),
+],BLUE)
+S['stage6_ddr2']=('Stage 6 · DDR2: the big fridge for weights',[
+ ('Problem','AlexNet weights = 2,468,544 words; on-chip buffer = 4,096'),
+ ('Store once','PC → Ethernet → DDR2: 4.9 MB in 4.9 s'),
+ ('Layer address','conv3 weights start at DDR2 word 0x050c00'),
+ ('Cut layer into calls','channel chunk × filter chunk × output tile'),
+ ('D command','copy this call\'s weights: DDR2 → weight buffer'),
+ ('Run the call','array computes the tile'),
+ ('Add the next chunk','sums continue in the 20-bit accumulator (still exact)'),
+ ('Whole image','1,752 calls  =  29,063,256 cycles'),
+],ORANGE)
+S['stage7_verify']=('Stage 7 · Verify and measure',[
+ ('Golden answer','Python model says 31,412'),
+ ('Chip answer','board says 31,412  → match ✔'),
+ ('Check every output','one image: 0 wrong of 484,992'),
+ ('Five images','0 wrong of 2,424,960  → BOARD PASS'),
+ ('Time','29,063,256 cycles ÷ 50 MHz = 581.3 ms'),
+ ('Power','Vivado: 1.432 W'),
+ ('Energy','1.432 W × 0.581 s ≈ 0.83 J per image'),
+ ('Accuracy','57 % / 85 %  (float 59 % / 86 %)'),
+],AQUA)
+for k,(t,st,c) in S.items(): stage(k,t,st,c)
+print('ok')

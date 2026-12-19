@@ -1,118 +1,64 @@
-const pptxgen = require('pptxgenjs');
-const { applyTheme } = require('/root/.claude/skills/synced/1198b566-05e3-47c7-a01b-e4a2c0d4379b_b9e21c91-b957-4df4-89c6-9c74b9edbeee/pptx/scripts/apply_theme.js');
-const R='/home/user/elct918/project/report/figures/', G='/home/user/elct918/project/presentation/';
+const pptxgen=require('pptxgenjs');
+const {applyTheme}=require('/root/.claude/skills/synced/1198b566-05e3-47c7-a01b-e4a2c0d4379b_b9e21c91-b957-4df4-89c6-9c74b9edbeee/pptx/scripts/apply_theme.js');
+const P='/home/user/elct918/project/presentation/', R='/home/user/elct918/project/report/figures/';
 const THEME={name:'Eyeriss Deep Sea',headFontFace:'Cambria',bodyFontFace:'Calibri',colors:{dk1:'191919',lt1:'FFFFFF',dk2:'0A2540',lt2:'EEF4FD',accent1:'257DE0',accent2:'F47230',accent3:'00B894',accent4:'6A4CE2',accent5:'8FD3FF',accent6:'F2A600',hlink:'257DE0',folHlink:'6A4CE2'}};
 const pres=new pptxgen(); pres.layout='LAYOUT_WIDE'; pres.theme={headFontFace:'Cambria',bodyFontFace:'Calibri'};
-pres.title='ELCT918 Eyeriss on the Nexys 4 DDR'; pres.author='Team 1';
+pres.title='How our Eyeriss accelerator works, stage by stage'; pres.author='Team 1';
 const C=pres.SchemeColor;
-pres.defineSlideMaster({title:'TITLE_DARK',background:{color:'0A2540'},objects:[],
-  slideNumber:{x:12.4,y:7.0,w:0.6,h:0.3,color:'8FD3FF',fontSize:10}});
-pres.defineSlideMaster({title:'CONTENT',background:{color:'FFFFFF'},
-  objects:[{placeholder:{options:{name:'title',type:'title',x:0.6,y:0.35,w:12.1,h:0.8,fontSize:32,bold:true,color:C.text2,valign:'middle'},text:''}},
-           {text:{text:'ELCT918 · Eyeriss on the Nexys 4 DDR · Team 1',options:{x:0.6,y:7.0,w:8,h:0.3,fontSize:10,color:'888888'}}}],
-  slideNumber:{x:12.4,y:7.0,w:0.6,h:0.3,color:'888888',fontSize:10}});
-const T=(s,t)=>s.addText(t,{placeholder:'title'});
-const txt=(s,items,o)=>s.addText(items.map((t,i)=>({text:t,options:{bullet:true,breakLine:i<items.length-1}})),Object.assign({isTextBox:true,fontSize:16,color:C.text1,paraSpaceAfter:8,valign:'top'},o));
-const cap=(s,t,o)=>s.addText(t,Object.assign({isTextBox:true,fontSize:11,italic:true,color:'666666'},o));
-const card=(s,x,y,w,h,big,small,col)=>{s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y,w,h,fill:{color:'EEF4FD'},line:{color:'EEF4FD'},rectRadius:0.12,objectName:'card'});
- s.addText(big,{isTextBox:true,x:x+0.2,y:y+0.15,w:w-0.4,h:h*0.55,fontSize:30,bold:true,color:col||C.accent1,fontFace:'Cambria',valign:'bottom',margin:0});
- s.addText(small,{isTextBox:true,x:x+0.2,y:y+h*0.62,w:w-0.4,h:h*0.33,fontSize:13,color:C.text1,valign:'top',margin:0});};
+pres.defineSlideMaster({title:'DARK',background:{color:'0A2540'},slideNumber:{x:12.4,y:7.0,w:0.6,h:0.3,color:'8FD3FF',fontSize:10}});
+pres.defineSlideMaster({title:'STAGE',background:{color:'FFFFFF'},
+ objects:[{placeholder:{options:{name:'title',type:'title',x:0.6,y:0.3,w:12.1,h:0.8,fontSize:32,bold:true,color:C.text2,align:'left',valign:'middle'},text:''}},
+          {text:{text:'ELCT918 · Eyeriss on the Nexys 4 DDR · Team 1',options:{x:0.6,y:7.0,w:8,h:0.3,fontSize:10,color:'888888'}}}],
+ slideNumber:{x:12.4,y:7.0,w:0.6,h:0.3,color:'888888',fontSize:10}});
+const names=['Quantize','Mapping plan','One PE','PE array + engine','Ethernet + UART link','DDR2 memory','Verify + measure'];
+const cols=['257DE0','F47230','00B894','6A4CE2','257DE0','F47230','00B894'];
 let s;
-// 1 title
-pres.addSection({title:'Intro'});
-s=pres.addSlide({masterName:'TITLE_DARK',sectionTitle:'Intro'});
-s.addText('From Processing Element to Accelerator',{isTextBox:true,x:0.7,y:1.4,w:7.2,h:1.6,fontSize:40,bold:true,color:'FFFFFF',fontFace:'Cambria',valign:'bottom'});
-s.addText('Validating the Eyeriss row-stationary architecture on the Nexys 4 DDR',{isTextBox:true,x:0.7,y:3.05,w:7.0,h:0.9,fontSize:20,color:'8FD3FF'});
-s.addText([{text:'Team 1: Mohamed Amr, Amr Walid Elkamash',options:{breakLine:true}},{text:'ELCT918 · Dr. Eman Azab · MSc Eng. Nour ElShahawy',options:{breakLine:true}},{text:'German University in Cairo · December 2026'}],{isTextBox:true,x:0.7,y:4.6,w:7,h:1.3,fontSize:15,color:'FFFFFF',paraSpaceAfter:4});
-s.addImage({path:R+'board_photo_ddr_run.jpg',x:7.9,y:1.4,w:4.8,h:3.6});
-s.addNotes('Title. We built an Eyeriss-style accelerator on the Nexys 4 DDR and ran AlexNet conv1-conv5 on it, bit-exact.');
-// 2 paper
-s=pres.addSlide({masterName:'CONTENT',sectionTitle:'Intro'}); T(s,'Eyeriss: moving data costs more than computing');
-txt(s,['A DRAM access costs far more energy than a multiply-accumulate','Row-stationary (RS) dataflow keeps data in small PE scratchpads and reuses it','Filter rows reused across a row, ifmap rows on diagonals, psums summed down columns','Chip adds a 108 kB buffer, multicast NoC, zero gating and RLC compression'],{x:0.6,y:1.4,w:6.4,h:4.6});
-card(s,7.4,1.4,2.6,1.6,'168','PEs (12 × 14), 65 nm');card(s,10.2,1.4,2.6,1.6,'34.7 fps','AlexNet conv1–5, batch 4');
-card(s,7.4,3.3,2.6,1.6,'278 mW','measured chip power');card(s,10.2,3.3,2.6,1.6,'83.1','GMAC/s per W');
-cap(s,'Chen, Krishna, Emer, Sze, IEEE JSSC 52(1), 2017',{x:7.4,y:5.1,w:5.4,h:0.4});
-s.addNotes('The paper\'s claim: data movement dominates energy, and RS minimizes it.');
-// 3 PE gif
-s=pres.addSlide({masterName:'CONTENT',sectionTitle:'Intro'}); T(s,'Inside one PE: the filter row stays, the image row streams');
-s.addImage({path:G+'gif1_pe_1d_conv.gif',x:0.9,y:1.4,w:11.5,h:11.5*460/1000});
-s.addNotes('Example: filter [1,2,1] over [3,1,4,1,5,9,2] gives 9,10,11,20,25. The filter is loaded once.');
-// 4 RS gif
-s=pres.addSlide({masterName:'CONTENT',sectionTitle:'Intro'}); T(s,'Row stationary on the array: three kinds of reuse');
-s.addImage({path:G+'gif2_row_stationary.gif',x:2.1,y:1.25,w:9.2,h:9.2*0.6});
-s.addNotes('Filter rows horizontally, ifmap rows diagonally, psums vertically. Last frame: our column adder tree.');
-// 5 results
-pres.addSection({title:'Results'});
-s=pres.addSlide({masterName:'CONTENT',sectionTitle:'Results'}); T(s,'Result: all five AlexNet conv layers bit-exact on the board');
-card(s,0.6,1.5,3.85,2.0,'0 of 2,424,960','outputs wrong (5 images × 5 layers)',C.accent3);
-card(s,4.75,1.5,3.85,2.0,'581 ms','per image, 29.1 M cycles at 50 MHz');
-card(s,8.9,1.5,3.85,2.0,'57 % / 85 %','top-1 / top-5 (float 59 / 86)');
-card(s,0.6,3.8,3.85,2.0,'1.43 W','Vivado estimate, ≈ 0.83 J per image',C.accent2);
-card(s,4.75,3.8,3.85,2.0,'78 % LUTs','49,218 LUTs, 83 DSP, 37.5 BRAM');
-card(s,8.9,3.8,3.85,2.0,'+0.188 ns','slack at 50 MHz, all constraints met');
-s.addNotes('Levels A, B, C done; D done except the 4.7-hour 100-image board run.');
-// 6 task1
-pres.addSection({title:'Tasks'});
-s=pres.addSlide({masterName:'CONTENT',sectionTitle:'Tasks'}); T(s,'Task 1: 8-bit model, 20-bit accumulators, bias correction');
-s.addImage({path:R+'chart_sqnr.png',x:5.6,y:1.4,w:7.2,h:7.2*430/1000});
-txt(s,['Float 59 / 86 %, quantized 57 / 85 % (100 images)','20-bit wrapping accumulator: 0 overflows','PE psum wrap found and fixed by raising the shift','Truncation bias (−180 to −571 LSB) corrected: +7 to +16 dB SQNR'],{x:0.6,y:1.4,w:4.8,h:4.8,fontSize:15});
-s.addNotes('Bit-accurate Python model in hardware order is the golden reference for every test.');
-// 7 block diagram
-s=pres.addSlide({masterName:'CONTENT',sectionTitle:'Tasks'}); T(s,'Task 2: our architecture');
-s.addImage({path:R+'block_diagram.png',x:0.6,y:1.25,w:7.6,h:7.6*954/1344});
-txt(s,['8 × 8 = 64 unchanged Lab 5 PEs in lockstep','Column adder tree + 20-bit accumulator replaces the psum chain','Weights in DDR2, data over Ethernet, commands over UART','Plan: 169.5 ms at 100 MHz, 60.4 % utilization'],{x:8.5,y:1.4,w:4.3,h:5,fontSize:15});
-s.addNotes('T = M/(P f u) = 655.6M/(64 × 100 MHz × 0.604) = 169.5 ms.');
-// 8 polyphase
-s=pres.addSlide({masterName:'CONTENT',sectionTitle:'Tasks'}); T(s,'Stride 4 without changing the PE: polyphase');
-s.addImage({path:G+'gif4_polyphase_stride4.gif',x:1.4,y:1.3,w:10.5,h:10.5*0.5});
-s.addNotes('Direct sweep 5.93 M cycles at 18.5 %; polyphase 1.74 M cycles at 63.3 %.');
-// 9 system flow
-s=pres.addSlide({masterName:'CONTENT',sectionTitle:'Tasks'}); T(s,'Task 3: how one image flows through the board');
-s.addImage({path:G+'gif3_system_flow.gif',x:1.9,y:1.2,w:9.6,h:9.6*0.58});
-s.addNotes('Weights to DDR2 once; then 1,752 calls: ifmap over Ethernet, D, C, R, M over UART.');
-// 10 validation ladder
-s=pres.addSlide({masterName:'CONTENT',sectionTitle:'Tasks'}); T(s,'Task 4: validation from simulation to the board');
-const steps=[['Verilator','5 images × 5 layers','25 / 25 bit-exact'],['Vivado xsim','real conv3','0 / 64,896 wrong'],['Link in xsim','Ethernet + UART + engine','LINK PASS'],['Board, DDR2','conv1–5, 5 images','0 / 2,424,960 wrong']];
-steps.forEach((t,i)=>{const x=0.6+i*3.1;
- s.addShape(pres.shapes.OVAL,{x:x,y:1.5,w:0.6,h:0.6,fill:{color:'257DE0'},line:{color:'257DE0'},objectName:'num'});
- s.addText(String(i+1),{isTextBox:true,x:x,y:1.5,w:0.6,h:0.6,fontSize:16,bold:true,color:'FFFFFF',align:'center',valign:'middle',margin:0});
- s.addText([{text:t[0],options:{bold:true,fontSize:17,color:'0A2540',breakLine:true}},{text:t[1],options:{fontSize:13,color:'444444',breakLine:true}},{text:t[2],options:{fontSize:15,bold:true,color:'00A07F'}}],{isTextBox:true,x:x+0.75,y:1.35,w:2.25,h:1.3,valign:'top',margin:0});});
-s.addImage({path:R+'board_run_alexnet_pass.png',x:4.0,y:2.95,w:5.3*907/598*0.75,h:5.3*0.75});
-s.addNotes('Every output compared with the Python reference at every stage.');
-// 11 board
-s=pres.addSlide({masterName:'CONTENT',sectionTitle:'Tasks'}); T(s,'On the Nexys 4 DDR: first BOARD PASS');
-s.addImage({path:R+'board_photo_pass.jpg',x:0.6,y:1.3,w:3.9,h:5.2});
-s.addImage({path:R+'board_run_stride4.png',x:4.9,y:1.4,w:7.9,h:7.9*301/1077});
-txt(s,['Same 5,991 cycles as simulation','9 packets, 0 CRC errors, checksum match','LEDs: clock locked, PHY ready, layer done; CRC-error LED off'],{x:4.9,y:3.9,w:7.9,h:2.4,fontSize:15});
-s.addNotes('17 Dec: PC → Ethernet → 64-PE array → UART → PC.');
-// 12 power
-pres.addSection({title:'Evaluation'});
-s=pres.addSlide({masterName:'CONTENT',sectionTitle:'Evaluation'}); T(s,'Task 5: the DDR2 interface dominates power');
-s.addImage({path:R+'chart_power_breakdown.png',x:0.6,y:1.3,w:8.2,h:8.2*0.48});
-card(s,9.2,1.4,3.6,1.6,'≈ 0.88 W','of 1.43 W is the DDR2 interface',C.accent2);
-card(s,9.2,3.2,3.6,1.6,'< 0.15 W','PE logic, DSPs and BRAM');
-cap(s,'Vivado Report Power, final build, vectorless (confidence low)',{x:0.6,y:5.4,w:8,h:0.4});
-s.addNotes('This supports the paper\'s main claim: off-chip memory dominates energy.');
-// 13 latency
-s=pres.addSlide({masterName:'CONTENT',sectionTitle:'Evaluation'}); T(s,'Latency: plan 339 ms, simulation 375 ms, board 581 ms');
-s.addImage({path:R+'chart_latency_per_layer.png',x:0.6,y:1.3,w:8.2,h:8.2*0.5});
-txt(s,['+11 %: loads not overlapped with compute','+55 %: tiling into 1,752 calls (conv2 worst)','32 PEs: 22 % less power but 45 % more energy per layer'],{x:9.1,y:1.4,w:3.8,h:4.6,fontSize:15});
-s.addNotes('All at 50 MHz. Wall time is ~168 s per image because of Python and UART round trips.');
-// 14 comparison table
-s=pres.addSlide({masterName:'CONTENT',sectionTitle:'Evaluation'}); T(s,'Eyeriss vs ours');
-const hdr={bold:true,color:'FFFFFF',fill:{color:'0A2540'}};
-const rows=[['','Eyeriss (JSSC 2017)','Ours (Nexys 4 DDR)'],['Technology','65 nm ASIC','Artix-7 FPGA (28 nm)'],['PEs','168 (12 × 14)','64 (8 × 8)'],['Precision','16-bit','8-bit data, 20-bit accumulators'],['Psum path','PE to PE','Column adder tree'],['Stride 4','NoC skips rows','Polyphase (4 phases)'],['Buffer / memory','108 kB GLB + DRAM','4K-word buffers + DDR2'],['Clock','200 MHz','50 MHz'],['AlexNet conv','34.7 fps, 278 mW','1.72 fps, 1.43 W'],['Efficiency','83.1 GMAC/s per W','0.79 GMAC/s per W']];
-s.addTable(rows.map((r,i)=>r.map((c,j)=>({text:c,options:i==0?hdr:(j==0?{bold:true,color:'0A2540',fill:{color:'EEF4FD'}}:{})}))),{x:0.6,y:1.3,w:12.1,colW:[2.6,4.75,4.75],fontSize:14,border:{type:'solid',pt:0.75,color:'D0D7DE'},rowH:0.42});
-s.addNotes('About 100x gap: FPGA vs ASIC, 4x slower clock, batch 1, DDR2 power. The RS idea itself carries over bit-exact.');
-// 15 task 6
-s=pres.addSlide({masterName:'CONTENT',sectionTitle:'Evaluation'}); T(s,'Task 6: zero gating vs array density on FPGAs');
-s.addImage({path:R+'lab7_pe_sweep.png',x:0.6,y:1.3,w:7.6,h:7.6*1480/2700});
-txt(s,['Per-PE gating adds control sets that block slice packing','Lab 7: 96 PEs place, 104 fail (3,227 control sets)','Here: 64 PEs use 30 % less energy per layer than 32','Next: SAIF power with gating on/off to find the crossover'],{x:8.5,y:1.4,w:4.3,h:5,fontSize:15});
-s.addNotes('Application: solar or battery-powered edge vision.');
-// 16 conclusion
-pres.addSection({title:'Close'});
-s=pres.addSlide({masterName:'TITLE_DARK',sectionTitle:'Close'});
-s.addText('Eyeriss row stationary works bit-exact on an FPGA',{isTextBox:true,x:0.7,y:0.8,w:11.9,h:1.2,fontSize:34,bold:true,color:'FFFFFF',fontFace:'Cambria'});
-s.addText([{text:'Levels A, B and C complete; Level D complete except the 4.7-hour 100-image board run',options:{bullet:true,breakLine:true}},{text:'Off-chip memory dominates power, as the paper claims',options:{bullet:true,breakLine:true}},{text:'Next: DDR2 bursts, feature maps in DDR2, double buffering, 100 MHz engine clock',options:{bullet:true,breakLine:true}},{text:'Repository: github.com/Mohameedamr/ELCT918',options:{bullet:true}}],{isTextBox:true,x:0.7,y:2.3,w:11.9,h:3.4,fontSize:20,color:'FFFFFF',paraSpaceAfter:12});
-s.addText('Thank you · Questions',{isTextBox:true,x:0.7,y:5.9,w:8,h:0.6,fontSize:20,color:'8FD3FF',fontFace:'Cambria'});
-(async()=>{await pres.writeFile({fileName:'/home/user/elct918/project/presentation/ELCT918_Eyeriss_presentation.pptx'});await applyTheme('/home/user/elct918/project/presentation/ELCT918_Eyeriss_presentation.pptx',THEME);console.log('done');})();
+pres.addSection({title:'Start'});
+s=pres.addSlide({masterName:'DARK',sectionTitle:'Start'});
+s.addText('How our Eyeriss accelerator works',{isTextBox:true,x:0.7,y:1.5,w:7.4,h:1.6,fontSize:40,bold:true,color:'FFFFFF',fontFace:'Cambria',valign:'bottom'});
+s.addText('From a photo to bit-exact results on the Nexys 4 DDR, in 7 stages',{isTextBox:true,x:0.7,y:3.2,w:7.2,h:0.9,fontSize:20,color:'8FD3FF'});
+s.addText('Team 1: Mohamed Amr, Amr Walid Elkamash · ELCT918 · Dr. Eman Azab',{isTextBox:true,x:0.7,y:4.6,w:7.2,h:0.8,fontSize:15,color:'FFFFFF'});
+s.addImage({path:R+'board_photo_ddr_run.jpg',x:8.2,y:1.5,w:4.5,h:3.375});
+s.addNotes('We will follow one photo through our chip, one stage at a time. Each slide answers three questions: what goes in, what comes out, and what the stage does.');
+// overview
+s=pres.addSlide({masterName:'STAGE',sectionTitle:'Start'}); s.addText('The big picture: 7 stages',{placeholder:'title'});
+names.forEach((n,i)=>{const x=0.6+i*1.75;
+ s.addShape(pres.shapes.OVAL,{x:x+0.45,y:1.6,w:0.8,h:0.8,fill:{color:cols[i]},line:{color:cols[i]},objectName:'stage'+(i+1)});
+ s.addText(String(i+1),{isTextBox:true,x:x+0.45,y:1.6,w:0.8,h:0.8,fontSize:22,bold:true,color:'FFFFFF',align:'center',valign:'middle',margin:0});
+ s.addText(n,{isTextBox:true,x:x,y:2.5,w:1.7,h:0.8,fontSize:14,bold:true,color:'0A2540',align:'center',valign:'top'});
+ if(i<6) s.addShape(pres.shapes.LINE,{x:x+1.35,y:2.0,w:1.05,h:0,line:{color:'9AA5B1',width:2,endArrowType:'triangle'}});});
+s.addText([{text:'Restaurant analogy',options:{bold:true,breakLine:true,color:'0A2540'}},{text:'1 cut the ingredients small · 2 plan the orders · 3 one cook · 4 a kitchen of 64 cooks · 5 the waiter · 6 the big fridge · 7 the taste test'}],{isTextBox:true,x:0.6,y:3.8,w:12.1,h:1.2,fontSize:18,color:'191919',fill:{color:'EEF4FD'},margin:12});
+s.addText('PC side: stages 1, 2 and 7 · FPGA side: stages 3 to 6',{isTextBox:true,x:0.6,y:5.3,w:12,h:0.5,fontSize:15,color:'666666',italic:true});
+s.addNotes('Stages 1 and 2 run in Python on the PC before any hardware exists. Stages 3 to 6 are the hardware on the board. Stage 7 checks the board against the PC.');
+const st=[
+ ['stage1_quantize','Takes','float weights and a photo','Outputs','16-bit integer weights and pixels, plus the golden answers','Does','shrinks the numbers so hardware can use them, and records the right answers','Hardware cannot use 0.37, so we multiply by 2 to the power 14 and round. The PC also computes the correct answer for every output. That answer is the golden reference. Notice step 7: the sum grows past 16 bits, so we use a 20-bit accumulator.'],
+ ['stage2_mapping','Takes','layer shapes and the 8 × 8 array','Outputs','which PE gets which filter row and image row, tiles, and a time estimate','Does','plans the work before building hardware (169.5 ms, 60 % of PEs busy)','Each PE gets one filter row and one image row. Each column adds its PEs to make one output row. Walk through column 1: 8 12 16 plus 2 2 2 plus 2 0 2 gives 12 14 20. All columns work at the same time.'],
+ ['stage3_one_pe','Takes','one filter row and one image row','Outputs','one row of partial sums','Does','multiply and add while the filter row stays inside the PE','This is the heart of row stationary. The filter row 1 2 1 is loaded once and stays. The image values slide past it. Every position gives one number: 9, 10, 11, 20, 25. The same image row can be reused with another filter.'],
+ ['stage4_engine','Takes','one layer, cut into tiles','Outputs','the layer output, after ReLU and max pooling','Does','runs all 64 PEs together, adds each column, then cleans up the result','The engine has four steps: assign, load, run, post. All 64 PEs start and finish together. Each column has an adder tree that feeds a 20-bit sum. Then ReLU turns negatives into zero, and max pooling keeps the biggest value of each 3 by 3 block.'],
+ ['stage5_link','Takes','data from the PC over Ethernet, commands over UART','Outputs','results back to the PC over UART','Does','connects the PC and the board safely','Ethernet is the fast lane for data. Every packet has a CRC check, so a damaged packet is thrown away and sent again. UART is the slow lane for short commands: P to ping, C to configure, R to run, M to read the results.'],
+ ['stage6_ddr2','Takes','all AlexNet weights, once','Outputs','the weights each call needs, when it needs them','Does','stores what does not fit on the chip','The chip holds only 4,096 words at a time, but AlexNet has almost 2.5 million weights. So we put all weights in the DDR2 memory once. Before each call, the D command copies just the weights that call needs. One image takes 1,752 calls.'],
+ ['stage7_verify','Takes','the chip outputs and the golden answers','Outputs','PASS or FAIL, plus time, power, energy and accuracy','Does','proves the chip is right and measures what it costs','We compare every single output with the golden answer from stage 1. All 2,424,960 outputs matched. Then we measure: 581 milliseconds per image, 1.43 watts, so about 0.83 joules per image.'],
+];
+pres.addSection({title:'Stages'});
+st.forEach((d,i)=>{s=pres.addSlide({masterName:'STAGE',sectionTitle:'Stages'});
+ s.addText('Stage '+(i+1)+' · '+names[i],{placeholder:'title'});
+ [[d[1],d[2]],[d[3],d[4]],[d[5],d[6]]].forEach((p,j)=>{const y=1.35+j*1.85;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:0.6,y:y,w:3.7,h:1.65,fill:{color:'EEF4FD'},line:{color:'EEF4FD'},rectRadius:0.1,objectName:'card'});
+  s.addText([{text:p[0],options:{bold:true,fontSize:16,color:cols[i],breakLine:true}},{text:p[1],options:{fontSize:15,color:'191919'}}],{isTextBox:true,x:0.8,y:y+0.1,w:3.3,h:1.45,valign:'top',margin:0,paraSpaceAfter:4});});
+ const im=require('fs').readFileSync(P+d[0]+'_final.png'); const W=im.readUInt32BE(16),H=im.readUInt32BE(20);
+ let w=8.2,h=w*H/W; if(h>5.4){h=5.4;w=h*W/H;}
+ s.addImage({path:P+d[0]+'.gif',x:4.55+(8.2-w)/2,y:1.35,w:w,h:h});
+ s.addNotes(d[7]);});
+// whole flow
+pres.addSection({title:'End'});
+s=pres.addSlide({masterName:'STAGE',sectionTitle:'End'}); s.addText('All stages together: one image through the board',{placeholder:'title'});
+s.addImage({path:P+'gif3_system_flow.gif',x:2.0,y:1.2,w:9.3,h:9.3*0.58});
+s.addNotes('Weights go to DDR2 once. Then for each call: the image tile comes by Ethernet, D copies the weights, C and R run the array, and M reads the results by UART. This repeats 1,752 times per image.');
+s=pres.addSlide({masterName:'DARK',sectionTitle:'End'});
+s.addText('What we showed',{isTextBox:true,x:0.7,y:0.7,w:11.9,h:1.0,fontSize:36,bold:true,color:'FFFFFF',fontFace:'Cambria'});
+const big=[['0 wrong','of 2,424,960 outputs'],['581 ms','per image at 50 MHz'],['0.83 J','per image (1.43 W)'],['57 / 85 %','top-1 / top-5']];
+big.forEach((b,i)=>{const x=0.7+i*3.05;
+ s.addText([{text:b[0],options:{fontSize:34,bold:true,color:'8FD3FF',fontFace:'Cambria',breakLine:true}},{text:b[1],options:{fontSize:15,color:'FFFFFF'}}],{isTextBox:true,x:x,y:2.3,w:2.85,h:1.6,valign:'top',margin:0});});
+s.addText('Thank you · Questions',{isTextBox:true,x:0.7,y:5.6,w:8,h:0.6,fontSize:22,color:'8FD3FF',fontFace:'Cambria'});
+s.addNotes('Every output matched the PC. The chip is slower and uses more energy than the real Eyeriss chip, mostly because it is an FPGA and the DDR2 memory costs a lot of power. That itself supports the paper: moving data is the expensive part.');
+(async()=>{const f=P+'ELCT918_Eyeriss_presentation.pptx';await pres.writeFile({fileName:f});await applyTheme(f,THEME);console.log('done');})();
