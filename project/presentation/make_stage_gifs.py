@@ -68,16 +68,24 @@ S['stage3_one_pe']=('Stage 3 · One PE: one filter row slides over one image row
  ('Number sizes','16-bit inputs, 32-bit product >> shift, 16-bit psum'),
  ('Why 16 bits is OK','one PE adds only 3–11 products; big sums use 20 bits'),
 ],AQUA)
+S['stage3b_sums']=('Stage 3+ · Three adders: register, tree, accumulator',[
+ ('PE psum register','remembers the running sum: 1 → 5 → 8'),
+ ('Adder tree: inputs','8 column PEs give 1 2 3 4 5 6 7 8'),
+ ('Tree level 1','1+2=3   3+4=7   5+6=11   7+8=15'),
+ ('Tree level 2','3+7=10   11+15=26'),
+ ('Tree level 3','10+26=36   → 3 levels (a chain needs 7)'),
+ ('Accumulator (20-bit)','adds round after round: conv4 = 144 rounds per output'),
+],AQUA)
 S['stage4_engine']=('Stage 4 · PE array + conv engine: a whole layer',[
- ('ASSIGN','give each of the 8 array rows one (channel, filter row)'),
- ('LOAD','copy filter rows into the 64 PE scratchpads'),
- ('RUN','all 64 PEs compute together (lockstep)'),
- ('Column adder tree','8 PE sums: 9 + 2 + 2 + … → 19-bit sum'),
- ('20-bit accumulator','channel chunks add up: 12 + 14 + … (no overflow)'),
- ('POST: ReLU','−120 → 0 ,  31,412 → 31,412'),
- ('POST: shift + saturate','fit back into 16 bits'),
- ('Max pool 3×3','max of [3 7 2 / 5 9 1 / 0 4 6] = 9'),
- ('Layer done','e.g. conv3: 3,328,513 cycles, 64,896 outputs'),
+ ('Config','conv3: C = 256, M = 384, R = 3, E = 13'),
+ ('Load filter rows','same row to all 8 PEs of an array row: [1 2 1] [0 1 0] [1 0 1]'),
+ ('Load image rows','own 64-word buffer: column 1 gets rows 1–3, column 2 rows 2–4'),
+ ('One start pulse','all 64 PEs run together (lockstep)'),
+ ('Tree + 20-bit acc','round 1 starts from the bias; column 1 → [12 14 20]'),
+ ('Next channels','conv3: 768 row jobs ÷ 8 = 96 rounds'),
+ ('ReLU, shift, clip','ReLU → >> out_shift → clip:  251,300 → 31,412'),
+ ('Max pool 3×3 s2','[1 5 2 / 7 3 0 / 4 6 8] → 8 ;  55×55 → 27×27'),
+ ('Testbench','5 images × 5 layers = 25/25 bit-exact'),
 ],VIO)
 S['stage5_link']=('Stage 5 · Link: Ethernet brings data, UART brings commands',[
  ('Cut data into packets','≤ 1,472 bytes each, header: E9 | buffer | seq | address'),
