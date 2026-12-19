@@ -1,0 +1,53 @@
+# ELCT918 Lab 7 -- generated files that can be rebuilt from the scripts.
+# Kept on purpose: every sim/reports/*.rpt (the brief asks for the raw
+# power and utilisation reports), sim/saif/, the CSVs and plots, and the
+# IP configuration needed to regenerate the Vivado project.
+
+# ---- $readmemh init files: ~50 MB, regenerated in a minute by
+#      scripts/gen_init_sweep.py (and --points for the refinement run).
+#      Keep the one small sample.
+mem/*.mem
+!mem/init_w16_d4096.mem
+
+# ---- Vivado / xsim scratch, anywhere
+.Xil/
+xsim.dir/
+*.jou
+*.backup.log
+*.pb
+*.wdb
+*.str
+webtalk*
+usage_statistics_webtalk.*
+vivado_pid*.str
+hs_err_pid*.log
+
+# ---- DDR2 Vivado project: keep the project file and IP configuration,
+#      drop everything Vivado regenerates (runs, cache, IP output products).
+#      The Task 1 utilisation/power reports are copied to sim/reports/task1_*.
+vivado_ddr/*.cache/
+vivado_ddr/*.runs/
+vivado_ddr/*.hw/
+vivado_ddr/*.ip_user_files/
+vivado_ddr/*.sim/
+vivado_ddr/*.gen/
+vivado_ddr/**/ip/**/*.dcp
+vivado_ddr/**/ip/**/*_sim_netlist.v
+vivado_ddr/**/ip/**/*_sim_netlist.vhdl
+vivado_ddr/**/ip/**/*_stub.v
+vivado_ddr/**/ip/**/*_stub.vhdl
+vivado_ddr/**/ip/ddr/ddr.xml
+
+# ---- build outputs in sim/
+sim/*.dcp
+sim/*.bit
+sim/*_funcsim.v
+sim/bram_point.v
+sim/power_case.txt
+sim/xsim_*.tcl
+sim/saif/test.saif
+sim/xsim_ddr_chain/*.log
+
+# ---- Python
+__pycache__/
+*.pyc

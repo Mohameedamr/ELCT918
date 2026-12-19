@@ -1,0 +1,8 @@
+0.7
+2020.1
+May 27 2020
+20:09:33
+C:/Users/alsaad/Documents/GitHub/ELCT918/Lab5 assignment/rtl/eyeriss_rs_pe.v,1795088096,verilog,,C:/Users/alsaad/Documents/GitHub/ELCT918/project/elct918_day3/rtl/conv_layer_engine.v,,eyeriss_rs_pe,,,,,,,,
+C:/Users/alsaad/Documents/GitHub/ELCT918/project/elct918_day3/rtl/conv_layer_engine.v,1797364818,verilog,,C:/Users/alsaad/Documents/GitHub/ELCT918/project/elct918_day3/rtl/maxpool_engine.v,,conv_layer_engine,,,,,,,,
+C:/Users/alsaad/Documents/GitHub/ELCT918/project/elct918_day3/rtl/maxpool_engine.v,1797364818,verilog,,C:/Users/alsaad/Documents/GitHub/ELCT918/project/elct918_day3/tb/tb_conv_layer.v,,maxpool_engine,,,,,,,,
+C:/Users/alsaad/Documents/GitHub/ELCT918/project/elct918_day3/tb/tb_conv_layer.v,1797364819,verilog,,,,tb_conv_layer,,,,,,,,

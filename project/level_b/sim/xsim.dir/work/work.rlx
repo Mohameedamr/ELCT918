@@ -1,0 +1,17 @@
+0.7
+2020.1
+May 27 2020
+20:09:33
+C:/Users/alsaad/Documents/GitHub/ELCT918/Lab5 assignment/rtl/eyeriss_rs_pe.v,1795088096,verilog,,C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/tb/tb_accel_link.v,,eyeriss_rs_pe,,,.,,,,,
+C:/Users/alsaad/Documents/GitHub/ELCT918/project/elct918_day3/rtl/conv_layer_engine.v,1797364818,verilog,,C:/Users/alsaad/Documents/GitHub/ELCT918/Lab5 assignment/rtl/eyeriss_rs_pe.v,,conv_layer_engine,,,.,,,,,
+C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/rtl/accel_link_core.v,1797368295,verilog,,C:/Users/alsaad/Documents/GitHub/ELCT918/project/elct918_day3/rtl/conv_layer_engine.v,,accel_link_core,,,.,,,,,
+C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/rtl/cmd_unit.v,1797368295,verilog,,C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/rtl/rep_ram.v,,cmd_unit,,,.,,,,,
+C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/rtl/eth_loader.v,1797368296,verilog,,C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/rtl/cmd_unit.v,,eth_loader,,,.,,,,,
+C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/rtl/lab6/RMII.v,1797368296,verilog,,C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/rtl/lab6/crc32_eth.v,,RMII,,,.,,,,,
+C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/rtl/lab6/crc32_eth.v,1797368297,verilog,,C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/rtl/lab6/udp_rx.v,,crc32_eth,,,.,,,,,
+C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/rtl/lab6/udp_rx.v,1797368297,verilog,,C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/rtl/uart_rx.v,,udp_rx,,,.,,,,,
+C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/rtl/rep_ram.v,1797368298,verilog,,C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/rtl/accel_link_core.v,,rep_ram,,,.,,,,,
+C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/rtl/uart_rx.v,1797368298,verilog,,C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/rtl/uart_tx.v,,uart_rx,,,.,,,,,
+C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/rtl/uart_tx.v,1797368299,verilog,,C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/rtl/eth_loader.v,,uart_tx,,,.,,,,,
+C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/sim/link_expected.vh,1797408652,verilog,,,,,,,,,,,,
+C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/tb/tb_accel_link.v,1797368300,verilog,,,C:/Users/alsaad/Documents/GitHub/ELCT918/project/level_b/sim/link_expected.vh,tb_accel_link,,,.,,,,,

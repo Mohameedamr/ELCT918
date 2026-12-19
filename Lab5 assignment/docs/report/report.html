@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ELCT918 Lab Assignment 5 — Eyeriss Row-Stationary PE</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm 18mm 18mm; }
+  @page :first { margin: 0; }
+
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
+
+  html { font-size: 10.5pt; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    color: #1d1d1b; line-height: 1.55; margin: 0;
+  }
+
+  h1, h2, h3, h4, .sans { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+
+  h2 {
+    font-size: 15pt; color: #10304f; margin: 26px 0 10px;
+    padding-bottom: 5px; border-bottom: 1.5px solid #c9a227; font-weight: 600;
+    page-break-after: avoid;
+  }
+  h3 { font-size: 12pt; color: #10304f; margin: 18px 0 6px; font-weight: 600; page-break-after: avoid; }
+  h4 { font-size: 10.5pt; color: #333; margin: 14px 0 4px; font-weight: 600; page-break-after: avoid; }
+  p { margin: 0 0 9px; text-align: justify; }
+
+  code, .mono { font-family: "Consolas", "DejaVu Sans Mono", monospace; font-size: 9pt; }
+  pre {
+    font-family: "Consolas", "DejaVu Sans Mono", monospace; font-size: 8.4pt;
+    background: #f6f7f9; border-left: 3px solid #10304f; padding: 8px 11px;
+    margin: 10px 0; line-height: 1.4; overflow: hidden; page-break-inside: avoid;
+  }
+
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; font-size: 9.2pt; page-break-inside: avoid; }
+  th { background: #10304f; color: #fff; text-align: left; padding: 5px 8px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 600; font-size: 8.8pt; }
+  td { padding: 4px 8px; border-bottom: 0.5px solid #d8dce1; vertical-align: top; }
+  tr:nth-child(even) td { background: #f7f8fa; }
+  td.num, th.num { text-align: right; }
+  .hi td { background: #fff8e1 !important; font-weight: bold; }
+
+  figure { margin: 14px 0 16px; page-break-inside: avoid; text-align: center; }
+  figure img, figure object { max-width: 100%; border: 0.5px solid #c8ccd2; }
+  figcaption {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 8.6pt; color: #4a4a4a; margin-top: 6px; text-align: left; line-height: 1.4;
+  }
+  figcaption b { color: #10304f; }
+
+  .note {
+    background: #f3f7fb; border-left: 3px solid #2471a3;
+    padding: 9px 12px; margin: 12px 0; font-size: 9.6pt; page-break-inside: avoid;
+  }
+  .key {
+    background: #fdf8e8; border-left: 3px solid #c9a227;
+    padding: 9px 12px; margin: 12px 0; font-size: 9.6pt; page-break-inside: avoid;
+  }
+
+  /* ---------------- cover ---------------- */
+  .cover { height: 297mm; width: 210mm; page-break-after: always; position: relative; overflow: hidden; }
+  .cover-band { background: #10304f; color: #fff; padding: 26mm 20mm 14mm; position: relative; }
+  .cover-band:after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3mm; background: #c9a227; }
+  .uni { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 20pt; font-weight: 300; letter-spacing: .4px; margin: 0 0 3mm; }
+  .fac { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10pt; font-weight: 300; color: #b9cde0; margin: 0; line-height: 1.5; }
+  .course { margin-top: 10mm; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 8.6pt; color: #c9a227; letter-spacing: 1.1px; text-transform: uppercase; white-space: nowrap; }
+  .course b { color: #fff; font-weight: 600; }
+
+  .cover-body { padding: 13mm 20mm 0; }
+  .lab { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10pt; letter-spacing: 2.6px; color: #8a6d1f; text-transform: uppercase; margin-bottom: 5mm; }
+  .title { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 27pt; line-height: 1.12; color: #10304f; font-weight: 600; margin: 0 0 5mm; letter-spacing: -0.4px; }
+  .subtitle { font-size: 12pt; color: #44536a; font-style: italic; line-height: 1.45; margin: 0 0 7mm; }
+  .chips { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 8.6pt; color: #5a6b80; letter-spacing: .3px; }
+  .chip { display: inline-block; border: 0.7px solid #c2cad4; border-radius: 11px; padding: 2.2px 10px; margin: 0 5px 5px 0; }
+
+  .cover-fig { margin: 7mm 0 0; text-align: center; }
+  .cover-fig img { width: 97mm; opacity: .95; }
+
+  .cover-foot { position: absolute; left: 20mm; right: 20mm; bottom: 16mm; }
+  .sub-label { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 8pt; letter-spacing: 2.2px; color: #8a97a8; text-transform: uppercase; margin-bottom: 3mm; }
+  .authors { display: flex; gap: 14mm; margin-bottom: 7mm; }
+  .author { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .author .nm { font-size: 11.5pt; color: #10304f; font-weight: 600; }
+  .author .id { font-size: 9pt; color: #6b7889; }
+  .staff { border-top: 1px solid #d8dce1; padding-top: 4mm; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 9pt; color: #44536a; display: flex; justify-content: space-between; }
+
+  .toc { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10pt; }
+  .toc div { padding: 3px 0; border-bottom: 0.5px dotted #ccd2da; }
+  .toc .l2 { padding-left: 9mm; font-size: 9.2pt; color: #4a5768; }
+  .pb { page-break-before: always; }
+  .grid2 { display: flex; flex-wrap: wrap; gap: 5mm; margin: 12px 0 14px; }
+  .grid2 figure { width: calc(50% - 2.6mm); margin: 0; }
+  .grid2 figcaption { font-size: 8.2pt; }
+</style>
+</head>
+<body>
+
+<!-- ========================= COVER ========================= -->
+<div class="cover">
+  <div class="cover-band">
+    <p class="uni">German University in Cairo</p>
+    <p class="fac">Faculty of Information Engineering and Technology<br>Electronics Department</p>
+    <div class="course">ELCT918 &nbsp;·&nbsp; <b>Selected Topics in AI Accelerators Hardware Design</b> &nbsp;·&nbsp; Winter 2026</div>
+  </div>
+
+  <div class="cover-body">
+    <div class="lab">Lab Assignment 5 &nbsp;—&nbsp; Topic 1</div>
+    <h1 class="title">The Eyeriss<br>Row-Stationary<br>Processing Element</h1>
+    <p class="subtitle">From a 1-D convolution primitive to a verified<br>RTL implementation on an Artix-7 FPGA</p>
+    <div class="chips">
+      <span class="chip">Verilog-2001 RTL</span>
+      <span class="chip">Python golden model</span>
+      <span class="chip">ModelSim</span>
+      <span class="chip">Vivado 2020.1</span>
+      <span class="chip">Nexys 4 DDR · xc7a100t</span>
+      <span class="chip">SAIF power analysis</span>
+    </div>
+
+    <div class="cover-fig"><img src="img/fig_datapath.svg" alt="PE datapath"></div>
+  </div>
+
+  <div class="cover-foot">
+    <div class="sub-label">Submitted by</div>
+    <div class="authors">
+      <div class="author"><div class="nm">Mohamed Amr Mohamed Mostafa</div><div class="id">68-1941</div></div>
+      <div class="author"><div class="nm">Amr Walid Elkamash</div><div class="id">69-3866</div></div>
+    </div>
+    <div class="staff">
+      <span><b>Course Instructor</b> &nbsp; Dr. Eman Azab</span>
+      <span><b>Lab Instructor</b> &nbsp; MSc Eng. Nour ElShahawy</span>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= CONTENTS ========================= -->
+<h2>Contents</h2>
+<div class="toc">
+  <div>1 &nbsp; Introduction</div>
+  <div class="l2">1.1 Why data movement, not arithmetic, is the problem</div>
+  <div class="l2">1.2 The row-stationary dataflow</div>
+  <div class="l2">1.3 Scope</div>
+  <div>2 &nbsp; Task 1 — Design</div>
+  <div class="l2">2.1 Block diagram &nbsp;·&nbsp; 2.2 Design decisions &nbsp;·&nbsp; 2.3 Timing description</div>
+  <div>3 &nbsp; Task 2 — Implementation</div>
+  <div class="l2">3.1 Module organisation &nbsp;·&nbsp; 3.2 Address generation &nbsp;·&nbsp; 3.3 Zero gating</div>
+  <div class="l2">3.4 Arithmetic &nbsp;·&nbsp; 3.5 Verification method &nbsp;·&nbsp; 3.6 Simulation &nbsp;·&nbsp; 3.7 Waveforms</div>
+  <div>4 &nbsp; Task 3 — Evaluation</div>
+  <div class="l2">4.1 Exactness &nbsp;·&nbsp; 4.2 Data reuse &nbsp;·&nbsp; 4.3 Scratchpad implementation</div>
+  <div class="l2">4.4 Utilisation &nbsp;·&nbsp; 4.5 Timing and Fmax &nbsp;·&nbsp; 4.6 Power and gating</div>
+  <div>5 &nbsp; FPGA demonstration</div>
+  <div>6 &nbsp; Conclusions and future work</div>
+  <div>References &nbsp;·&nbsp; Appendix A — repository contents</div>
+</div>
+
+<!-- ========================= 1 ========================= -->
+<h2>1 &nbsp; Introduction</h2>
+
+<h3>1.1 &nbsp; Why data movement, not arithmetic, is the problem</h3>
+<p>
+The statistic that explains the entire Eyeriss design is an area breakdown. In the fabricated
+chip, on-chip storage — the global buffer plus every per-PE scratchpad — occupies roughly
+two-thirds of the core area, while all 168 multipliers and adders together account for about
+7.4&nbsp;%. The arithmetic is almost free. The chip is a memory system with some multipliers
+attached.
+</p>
+<p>
+This follows from the energy cost of moving a number being larger than the cost of multiplying
+it. Chen <i>et al.</i> order the hierarchy by energy per access, most expensive first: DRAM, the
+108&nbsp;kB global buffer, inter-PE communication, and finally the scratchpads inside each PE.
+The design problem therefore becomes a single question: <i>how should the computation be
+arranged so that almost every operand fetch is served from the cheapest level?</i>
+</p>
+
+<h3>1.2 &nbsp; The row-stationary dataflow</h3>
+<p>
+A convolution layer offers three distinct forms of reuse. <b>Convolutional reuse</b>: each filter
+weight is used E×F times within one input plane, and each input pixel falls inside roughly R×S
+overlapping windows. <b>Filter reuse</b>: each weight is reused across the N images of a batch.
+<b>Ifmap reuse</b>: each pixel is used by all M filters.
+</p>
+<p>
+These cannot all be exploited at once. A partial sum should be accumulated and retired as early
+as possible to free its storage, but partial sums produced by multiplications that share a filter
+value, or share an input value, belong to <i>different</i> output pixels and cannot be reduced
+together. Maximum input reuse and immediate partial-sum reduction pull in opposite directions,
+and every published dataflow is a different compromise between them.
+</p>
+<p>
+Row stationary is the paper's answer. The layer is decomposed into 1-D convolution primitives:
+one filter row convolved with one ifmap row, producing one row of partial sums. One primitive maps
+onto one PE, and the filter row stays resident while a sliding window walks along the input row.
+The consequence that makes the scheme work is that the scratchpad capacity a PE needs depends on
+the <i>filter</i> row length S and not on the input row length W, so a small fixed-size PE can
+process an arbitrarily long row.
+</p>
+
+<h3>1.3 &nbsp; Scope</h3>
+<p>
+This assignment implements one such PE: the 1-D primitive of Fig.&nbsp;3 of the paper, with the
+three scratchpads and the configurable truncation of Fig.&nbsp;12, filter interleaving as in
+Fig.&nbsp;6(b), and the zero-gating mechanism of Section&nbsp;V-C. Channel interleaving (q&nbsp;&gt;&nbsp;1,
+Fig.&nbsp;6(c)) is outside the brief and is discussed as future work. The PE set, the network-on-chip,
+the global buffer and run-length compression are not implemented; they are the machinery that keeps
+a PE fed, and are referred to only for context.
+</p>
+<p>
+The design is parameterised over S&nbsp;≤&nbsp;12, p&nbsp;≤&nbsp;16 and a configurable truncation
+offset, verified against an independent Python reference model, synthesised and implemented for
+the Artix-7 <span class="mono">xc7a100tcsg324-1</span>, analysed for power using switching activity
+from a post-implementation netlist simulation, and finally demonstrated on a Nexys&nbsp;4&nbsp;DDR board.
+</p>
+
+<!-- ========================= 2 ========================= -->
+<h2 class="pb">2 &nbsp; Task 1 — Design</h2>
+
+<h3>2.1 &nbsp; Block diagram</h3>
+<p>
+The PE computes <span class="mono">psum(e,k) = Σ<sub>s</sub> w(k,s)·x(e+s)</span> with unit stride,
+emitting results in the order e&nbsp;=&nbsp;0,&nbsp;1,&nbsp;… with k&nbsp;=&nbsp;0&nbsp;…&nbsp;p−1 inside
+each window. Figure&nbsp;1 shows the datapath; it is drawn from the specification in the assignment
+brief rather than copied from the paper.
+</p>
+
+<figure>
+  <img src="img/fig_datapath.svg" alt="PE datapath block diagram" style="width:92%">
+  <figcaption><b>Figure 1 — Processing element datapath.</b> Three scratchpads feed a two-stage
+  pipeline: multiply, configurable truncation, and 16-bit wrap-around accumulation. The dashed
+  path is zero gating, which suppresses the filter scratchpad read and freezes the multiplier
+  operands when the selected ifmap entry is zero. The partial sum is read combinationally in
+  stage two and written back in the same cycle.</figcaption>
+</figure>
+
+<h3>2.2 &nbsp; Design decisions</h3>
+<p>The paper leaves a number of choices open. Each decision taken, with its reason:</p>
+
+<h4>Loop order and reuse</h4>
+<table>
+<tr><th style="width:42%">Decision</th><th>Reason</th></tr>
+<tr><td>s is the outer loop, k the inner loop</td><td>Fig. 6(b) has p filters sharing one ifmap window, so the ifmap value must be the slow-changing operand</td></tr>
+<tr><td>The ifmap scratchpad is read only when k = 0; <span class="mono">x_r</span> is held for the other p−1 cycles</td><td>Without the hold the scratchpad would be read S·p times per window and the claim that one read feeds p MACs would not hold in hardware</td></tr>
+<tr><td>A running <span class="mono">filt_base</span> register replaces the product k×S</td><td>Avoids a second multiplier in the address path; k advances by one each cycle, so the base advances by S</td></tr>
+<tr><td>Results are drained after the window completes, p per window</td><td>Simplest correct scheme; overlapping the drain with the next window's compute would remove the p+2 cycle overhead and is noted as future work</td></tr>
+</table>
+
+<h4>Arithmetic</h4>
+<table>
+<tr><th style="width:42%">Decision</th><th>Reason</th></tr>
+<tr><td>Truncation is a raw bit slice <span class="mono">product[shift+15 : shift]</span>, without rounding</td><td>The paper states that the selection of 16 bits out of 32 is configurable but does not describe rounding; a slice is what both the RTL and the reference model implement</td></tr>
+<tr><td>Negative products therefore truncate toward −∞</td><td>A direct consequence of slicing a two's-complement value; recorded so that the Python model matches bit for bit</td></tr>
+<tr><td>The shift offset is limited to 0 … 16</td><td>Beyond 16 the slice would run off the top of the 32-bit product</td></tr>
+<tr><td>Accumulation wraps at 16 bits with no saturation</td><td>Specified by the brief; a saturating adder would cost a comparator and change the error behaviour</td></tr>
+</table>
+
+<h4>Pipeline and reset</h4>
+<table>
+<tr><th style="width:42%">Decision</th><th>Reason</th></tr>
+<tr><td>Two pipeline stages rather than the paper's three</td><td>The third stage exists because the 65 nm multiplier was split in two; a DSP48E1 completes a 16×16 multiply well inside a 10 ns period. Section 4.5 revisits this decision in the light of measurement.</td></tr>
+<tr><td>The psum scratchpad is read combinationally in stage two and written the same cycle</td><td>Removes the read-after-write hazard entirely, so p = 1 works with no forwarding logic</td></tr>
+<tr><td><span class="mono">rst_n</span> is synchronous and active low on all control state</td><td>Recommended for Xilinx 7-series</td></tr>
+<tr><td>The filter scratchpad contents and <span class="mono">w_r</span> are not reset</td><td>A reset on a RAM output register blocks inference; the scratchpad is written before <span class="mono">start</span> and <span class="mono">w_r</span> is qualified by the pipeline valid bit</td></tr>
+<tr><td>The psum scratchpad is cleared between windows</td><td>Replaces Fig. 12's reset-accumulation multiplexer and lets a gated cycle skip its write unconditionally, including at s = 0</td></tr>
+</table>
+
+<h4>Zero gating</h4>
+<table>
+<tr><th style="width:42%">Decision</th><th>Reason</th></tr>
+<tr><td>Gating suppresses switching but does not skip cycles</td><td>Section V-C gates the datapath; skipping cycles is the Eyeriss v2 contribution, so the cycle count here is data independent</td></tr>
+<tr><td>The zero flag is written at the same time as the scratchpad entry</td><td>One comparator on the write port instead of one on every read</td></tr>
+<tr><td>When gated: filter read enable low, operands held, psum write suppressed</td><td>The three places the datapath would otherwise toggle</td></tr>
+<tr><td>The gate decision is taken once per s and applies to all p cycles</td><td>The ifmap value is constant across those cycles, so one zero gates p consecutive multiply-accumulate operations</td></tr>
+</table>
+
+<h4>Interface</h4>
+<table>
+<tr><th style="width:42%">Decision</th><th>Reason</th></tr>
+<tr><td>The PE pulls ifmap values (<span class="mono">ifmap_req</span> / <span class="mono">ifmap_valid</span>)</td><td>A W-value row cannot be preloaded into a 12-entry scratchpad, so a circular buffer with flow control is unavoidable</td></tr>
+<tr><td>The next value is pulled after the window completes, not during it</td><td>Removes any possibility of overwriting a value the current window still needs, which matters at S = 12 where the buffer wraps exactly</td></tr>
+<tr><td>Configuration is captured on <span class="mono">start</span> and held</td><td>Mirrors the chip's scan-chain configuration, which is static within a layer</td></tr>
+</table>
+
+<h3>2.3 &nbsp; Timing description</h3>
+<p>
+Stage one drives the scratchpad addresses; stage two multiplies, truncates and accumulates. A
+multiply-accumulate issued in cycle <i>n</i> updates the psum scratchpad at the end of cycle
+<i>n</i>+1, so the counters run one cycle ahead of the arithmetic.
+</p>
+
+<table>
+<tr><th>Phase</th><th class="num">Cycles</th><th>Activity</th></tr>
+<tr><td><span class="mono">FILL</span></td><td class="num">S</td><td>Pulls x(0) … x(S−1) into entries 0 … S−1 and sets the zero flags</td></tr>
+<tr><td><span class="mono">COMP</span></td><td class="num">S × p</td><td>One MAC issued per cycle, k fastest; ifmap read only on k = 0</td></tr>
+<tr><td><span class="mono">FLUSH</span></td><td class="num">1</td><td>A bubble, letting the last MAC reach the psum scratchpad</td></tr>
+<tr><td><span class="mono">DRAIN</span></td><td class="num">p</td><td><span class="mono">psum_valid</span> high, one result per cycle, k = 0 … p−1</td></tr>
+<tr><td><span class="mono">NEXT</span></td><td class="num">1</td><td>Pulls x(e+S) into entry (rbase+S) mod 12, advances the base, clears the psums</td></tr>
+</table>
+
+<p>Total for one row, from <span class="mono">start</span> to <span class="mono">done</span>:</p>
+<pre>cycles = S + E·(S·p + p + 2)</pre>
+<p>
+For S&nbsp;=&nbsp;3, p&nbsp;=&nbsp;16 and W&nbsp;=&nbsp;32 this gives 1983 cycles. The figure is independent of
+gating and of how many input values are zero — a property verified in Section&nbsp;3.6 and central to
+the interpretation of the power results.
+</p>
+
+<!-- ========================= 3 ========================= -->
+<h2 class="pb">3 &nbsp; Task 2 — Implementation</h2>
+
+<h3>3.1 &nbsp; Module organisation</h3>
+<p>
+The design is plain Verilog-2001 so that it compiles in any simulator, including editions of
+ModelSim without SystemVerilog support. Two synthesisable modules and two testbenches were written:
+</p>
+<table>
+<tr><th style="width:34%">File</th><th>Contents</th></tr>
+<tr><td><span class="mono">rtl/eyeriss_rs_pe.v</span></td><td>The row-stationary PE: FSM, three scratchpads, zero buffer, two-stage datapath</td></tr>
+<tr><td><span class="mono">rtl/mac_pe_baseline.v</span></td><td>Baseline B — a conventional MAC PE with no scratchpads, identical pipeline depth and truncation</td></tr>
+<tr><td><span class="mono">rtl/pe_nexys4_top.v</span></td><td>Board wrapper: ROM, sequencer, on-chip result check, display and debounce</td></tr>
+<tr><td><span class="mono">tb/tb_eyeriss_rs_pe.v</span></td><td>Checks the PE against the reference vectors; also used for the SAIF power runs</td></tr>
+<tr><td><span class="mono">tb/tb_mac_pe_baseline.v</span></td><td>Drives the baseline and counts operand reads crossing the PE boundary</td></tr>
+<tr><td><span class="mono">python/ref_model.py</span></td><td>Behavioural golden model, cycle-accurate model of the RTL, and vector generator</td></tr>
+</table>
+<p>
+Baseline A, the ungated comparison, is the same PE with <span class="mono">cfg_gate_en</span> tied
+low, so the gated and ungated power figures come from identical hardware rather than two designs.
+</p>
+
+<h3>3.2 &nbsp; Address generation</h3>
+<p>
+Three addresses must be produced every cycle, and two of them carry a trap worth recording.
+</p>
+<p>
+<b>The circular ifmap index.</b> The window base advances by one per output and the read index is
+base&nbsp;+&nbsp;s, which must wrap in a 12-entry buffer. The textbook answer, a modulo, synthesises to a
+divider. Because the base is at most 11 and s is at most 11, the sum can exceed 12 at most once, so a
+single conditional subtraction is exactly equivalent:
+</p>
+<pre>wire [4:0] if_sum = {1'b0, rbase} + s_cnt;
+wire [3:0] if_idx = (if_sum &gt;= IF_DEPTH) ? (if_sum - IF_DEPTH) : if_sum;</pre>
+<p>
+<b>The filter address.</b> Weight w(k,s) lives at k·S + s. Writing that literally places a multiplier
+in the address path of a design that already has one multiplier that matters. Since k increments by
+exactly one each cycle, k·S increments by exactly S, and an adder replaces the multiplier — the same
+strength reduction a compiler applies to a loop-invariant multiply.
+</p>
+
+<h3>3.3 &nbsp; Zero gating</h3>
+<p>The mechanism is four lines of combinational logic:</p>
+<pre>wire gate        = gate_en_r &amp; zero_buf[if_idx];
+wire ifmap_rd_en = issue &amp; ~gate &amp; (k_cnt == 5'd0);
+wire filt_rd_en  = issue &amp; ~gate;
+wire mac_commit  = vld_r &amp; ~gate_r;</pre>
+<p>
+The zero buffer is twelve flip-flops written at the same moment as the scratchpad entry, so one
+comparator on the write port replaces a 16-bit comparator on every read. When the gate asserts, the
+filter scratchpad is not read (so <span class="mono">w_r</span> holds), the ifmap register is not
+updated, and the psum write is suppressed: the three places the datapath would otherwise toggle.
+The pipeline valid bit still advances and the counters still run, so the cycle happens. That
+distinction — power, not time — is what separates Eyeriss v1 from v2.
+</p>
+<p>
+Because the gate depends only on s, a single zero freezes the datapath for p consecutive cycles.
+At p&nbsp;=&nbsp;16 one zero input suppresses sixteen multiply-accumulate operations.
+</p>
+
+<h3>3.4 &nbsp; Arithmetic</h3>
+<p>
+Both multiplier operands are declared signed and the product is a signed 32-bit wire; omitting
+<span class="mono">signed</span> on any one of them silently produces an unsigned multiply, which
+is the most common arithmetic error in Verilog. The truncation is written as a shift into an
+explicitly unsigned wire followed by a slice, so that the shift is logical and the low sixteen bits
+are exactly <span class="mono">product[shift+15 : shift]</span>. The Python reference performs
+<span class="mono">(prod &gt;&gt; shift) &amp; 0xFFFF</span> and reinterprets the result as signed, producing
+an identical bit pattern — which is why the two agree exactly rather than approximately.
+</p>
+
+<h3>3.5 &nbsp; Verification method</h3>
+<p>
+Verification was built around an independent model rather than hand-checked vectors.
+<span class="mono">ref_model.py</span> contains two implementations: a behavioural model that computes
+the convolution directly with the same truncation and wrap-around arithmetic, and a cycle-accurate
+model that mirrors the RTL's finite state machine, counters and pipeline exactly. Agreement between
+those two establishes that the control logic is right before any simulator is involved; agreement
+between the RTL and the generated vectors then establishes that the Verilog matches.
+</p>
+<p>
+This approach found a real defect during development. The first version of the design read the ifmap
+scratchpad on every cycle. The outputs were still correct, but the instrumentation in the
+cycle-accurate model reported S·p reads per window rather than S, which silently discards the entire
+benefit of filter interleaving. The fix is the <span class="mono">(k_cnt == 0)</span> term in
+<span class="mono">ifmap_rd_en</span>, and the reuse figures in Section 4.2 depend on it.
+</p>
+<p>Seven cases were generated, chosen to cover the configuration space and its corners:</p>
+<table>
+<tr><th>Case</th><th>Name</th><th class="num">S</th><th class="num">p</th><th class="num">W</th><th class="num">shift</th><th>Gating</th><th class="num">Zeros</th><th>Purpose</th></tr>
+<tr><td>0</td><td>handtrace</td><td class="num">3</td><td class="num">2</td><td class="num">5</td><td class="num">0</td><td>on</td><td class="num">1 of 5</td><td>Small enough to verify by hand; used for the waveform and the board demo</td></tr>
+<tr><td>1</td><td>pwr_0pct_gate</td><td class="num">3</td><td class="num">16</td><td class="num">32</td><td class="num">8</td><td>on</td><td class="num">0 %</td><td rowspan="4">The four power runs, and the configuration the reuse question asks about</td></tr>
+<tr><td>2</td><td>pwr_0pct_nogate</td><td class="num">3</td><td class="num">16</td><td class="num">32</td><td class="num">8</td><td>off</td><td class="num">0 %</td></tr>
+<tr><td>3</td><td>pwr_50pct_gate</td><td class="num">3</td><td class="num">16</td><td class="num">32</td><td class="num">8</td><td>on</td><td class="num">50 %</td></tr>
+<tr><td>4</td><td>pwr_50pct_nogate</td><td class="num">3</td><td class="num">16</td><td class="num">32</td><td class="num">8</td><td>off</td><td class="num">50 %</td></tr>
+<tr><td>5</td><td>bigS_midp</td><td class="num">11</td><td class="num">4</td><td class="num">24</td><td class="num">10</td><td>on</td><td class="num">30 %</td><td>A large filter row with a non-trivial truncation offset</td></tr>
+<tr><td>6</td><td>maxS_p1</td><td class="num">12</td><td class="num">1</td><td class="num">20</td><td class="num">0</td><td>on</td><td class="num">25 %</td><td>Two corners at once: S = 12 wraps the buffer exactly, and p = 1 is the back-to-back accumulation case</td></tr>
+</table>
+
+<h3>3.6 &nbsp; Simulation results</h3>
+<p>
+All seven cases match the reference model bit for bit, in both testbenches. The design compiled and
+passed on the first simulator run.
+</p>
+
+<figure>
+  <img src="img/fig_modelsim_pe.jpg" alt="ModelSim transcript, PE testbench">
+  <figcaption><b>Figure 2 — ModelSim transcript, row-stationary PE.</b> All seven cases pass.
+  Note that cases 1 to 4 each take <b>1983 cycles</b> regardless of whether gating is enabled and
+  regardless of the fraction of zeros in the input: the cycle count is data independent, confirming
+  that gating saves power rather than time.</figcaption>
+</figure>
+
+<figure>
+  <img src="img/fig_modelsim_base.jpg" alt="ModelSim transcript, baseline testbench">
+  <figcaption><b>Figure 3 — ModelSim transcript, no-scratchpad baseline.</b> The same workloads
+  driven through a conventional MAC PE, with every operand counted as a read from outside the PE.
+  For case 1 the baseline performs <b>2880</b> external operand reads against the row-stationary
+  PE's <b>80</b> — a factor of 36.</figcaption>
+</figure>
+
+<h3>3.7 &nbsp; Waveform analysis</h3>
+<p>
+Case 0 is sized so that every edge can be checked against a hand calculation. The data is
+</p>
+<pre>x  = [1, 2, 0, 3, 4]      w0 = [1, 2, 3]      w1 = [10, 20, 30]
+expected partial sums: 5, 50, 11, 110, 18, 180</pre>
+
+<figure>
+  <img src="img/fig_wave_full.jpg" alt="Full simulation waveform">
+  <figcaption><b>Figure 4 — Complete run of case 0, 33 cycles.</b> The state register traces
+  <span class="mono">IDLE → FILL → COMP → FLUSH → DRAIN → NEXT</span> three times, once per output
+  window, with <span class="mono">e_cnt</span> and <span class="mono">rbase</span> advancing
+  beneath it. The read index <span class="mono">if_idx</span> walks 0,1,2 then 1,2,3 then 2,3,4 —
+  the sliding window moving through the circular buffer. <span class="mono">psum_out</span>
+  delivers 5, 50, 11, 110, 18, 180.</figcaption>
+</figure>
+
+<figure>
+  <img src="img/fig_wave_zoom.jpg" alt="Zoomed waveform, first window">
+  <figcaption><b>Figure 5 — First output window in detail.</b> Three observations.
+  <b>(i) Filter interleaving:</b> <span class="mono">x_r</span> holds the value 1 for two cycles
+  while <span class="mono">w_r</span> steps 1 then 10 beneath it, and
+  <span class="mono">ifmap_rd_en</span> pulses only twice across six multiply-accumulate cycles —
+  one scratchpad read feeding p = 2 operations.
+  <b>(ii) Address generation:</b> <span class="mono">filt_addr</span> walks 0, 3, 1, 4, 2, 5,
+  alternating between the two interleaved filters, produced by an adder rather than a multiplier.
+  <b>(iii) Zero gating:</b> <span class="mono">zero_buf</span> reads
+  <span class="mono">000000000100</span>, flagging x(2) = 0; across the final two cycles
+  <span class="mono">mac_commit</span> stays low and both operand registers hold flat. The
+  combinational wire <span class="mono">acc_next</span> shows 45 and 90 in that interval, values
+  which are never committed.</figcaption>
+</figure>
+
+<!-- ========================= 4 ========================= -->
+<h2 class="pb">4 &nbsp; Task 3 — Evaluation</h2>
+
+<h3>4.1 &nbsp; Exactness against the reference model</h3>
+<p>
+Every one of the seven cases produces output identical to the Python model, including the sign
+behaviour of the truncation and the 16-bit wrap-around of the accumulator. Enabling or disabling
+gating never alters a single result, which the testbench checks explicitly by running the same
+workload both ways.
+</p>
+
+<h3>4.2 &nbsp; Data reuse and access counts</h3>
+<p>
+For the configuration the brief asks about — S&nbsp;=&nbsp;3, p&nbsp;=&nbsp;16, a 32-value input
+row, giving E&nbsp;=&nbsp;30 windows and 1440 multiply-accumulate operations:
+</p>
+<table>
+<tr><th>Quantity</th><th class="num">Count</th><th>Note</th></tr>
+<tr><td>Multiply-accumulate operations</td><td class="num">1440</td><td>E · p · S</td></tr>
+<tr><td>ifmap scratchpad reads</td><td class="num">90</td><td>E · S — one read feeds p operations</td></tr>
+<tr><td>filter scratchpad reads</td><td class="num">1440</td><td>One per operation</td></tr>
+<tr><td>psum scratchpad read + write pairs</td><td class="num">1440</td><td>One per operation</td></tr>
+<tr><td>ifmap values loaded from outside the PE</td><td class="num">32</td><td>The row crosses the boundary once</td></tr>
+<tr><td>filter weights loaded from outside the PE</td><td class="num">48</td><td>p · S, loaded once</td></tr>
+<tr><td>Partial sums written out</td><td class="num">480</td><td>E · p</td></tr>
+<tr class="hi"><td>External operand reads — row-stationary PE</td><td class="num">80</td><td>32 inputs + 48 weights</td></tr>
+<tr class="hi"><td>External operand reads — no-scratchpad baseline</td><td class="num">2880</td><td>Two per operation</td></tr>
+<tr class="hi"><td>Reduction</td><td class="num">36 ×</td><td>Measured in simulation, Figure 3</td></tr>
+</table>
+<p><b>How many times is each value reused?</b></p>
+<table>
+<tr><th>Operand</th><th class="num">Reuse</th><th>Where it comes from</th></tr>
+<tr><td>Each filter weight w(k,s)</td><td class="num">30 ×</td><td>Used once in every output window, E = 30</td></tr>
+<tr><td>Each interior input value x(i)</td><td class="num">48 ×</td><td>Falls in S = 3 windows, each used by p = 16 filters</td></tr>
+</table>
+<div class="key">
+Each input value is fetched from outside the PE once and participates in 48 multiplications; each
+weight is fetched once and participates in 30. Since crossing the PE boundary is where the energy
+is spent, that ratio is the quantitative statement of what the row-stationary dataflow buys.
+</div>
+
+<h3>4.3 &nbsp; Why the filter scratchpad is an SRAM and the others are registers</h3>
+<p>
+The filter scratchpad holds p·q·S weights and is an order of magnitude larger than the other two:
+3584 bits against 384 and 192. Three costs scale with depth and together rule out flip-flops.
+</p>
+<table>
+<tr><th style="width:26%">Cost</th><th>Effect at 224 entries</th></tr>
+<tr><td>Storage cell</td><td>A D flip-flop is roughly 20–30 transistors against six for an SRAM bitcell, so the array alone costs about four times the area before anything is built around it, and SRAM arrays are laid out with pushed design rules which widens the gap further</td></tr>
+<tr><td>Read multiplexer</td><td>A register file has no address decoder. Reading one of 224 entries requires a 224-to-1 multiplexer sixteen bits wide — roughly 3500 two-input multiplexers, about eight logic levels deep, sitting on the critical path. An SRAM replaces that entire tree with a row decoder and shared bitlines, which is almost free because it is built into the physical structure of the array</td></tr>
+<tr><td>Clock power</td><td>Decisive for a paper whose subject is energy: 3584 flip-flops receive a clock edge every cycle whether or not anything is read, while an SRAM consumes energy only on an access. The filter scratchpad delivers sixteen bits per cycle; a flip-flop implementation would clock 3584 to produce them</td></tr>
+</table>
+<p>
+The other two scratchpads could not be SRAM even if they were large. The psum scratchpad is read and
+written <i>at the same address in the same cycle</i> — cycle three of Figure 5 reads psum[0] = 1, adds
+4 and writes back 5 — which a single-port SRAM cannot do; and the whole array is cleared in one cycle
+between windows, which no RAM can do. The ifmap scratchpad is read by the compute path while being
+written by the incoming stream, and its zero flags must be visible the instant an entry is written.
+The general rule is: <i>large, single access per cycle, regular → SRAM; small, multi-ported,
+irregular → registers</i>, with the crossover in practice around 32 to 64 entries.
+</p>
+
+<h4>What Vivado actually built</h4>
+<p>
+On an FPGA there is no SRAM macro; the choice is between block RAM, distributed RAM built from the
+LUT storage in SLICEMs, and flip-flops. The synthesis log reports:
+</p>
+<pre>| ifmap_spad_reg | Implied | 16 x 16  | RAM32M x 6
+| filt_spad_reg  | Implied | 256 x 16 | RAM64X1D x 4, RAM64M x 20</pre>
+<table>
+<tr><th>Scratchpad</th><th>Declared</th><th>Implemented as</th></tr>
+<tr><td>filter</td><td>224 × 16 b</td><td><b>Distributed RAM (LUTRAM)</b>, 24 primitives, 112 LUTs</td></tr>
+<tr><td>ifmap</td><td>12 × 16 b</td><td>Distributed RAM, 6 × RAM32M</td></tr>
+<tr><td>psum</td><td>24 × 16 b</td><td><b>Flip-flops</b> — forced by the same-cycle read/write and the bulk clear</td></tr>
+</table>
+<p>
+<b>No block RAM was used at all.</b> At 3584 bits the filter scratchpad is far too small to justify an
+18&nbsp;kb hard block, which would be about 20&nbsp;% utilised, so Vivado chose LUTRAM. Two details are
+worth recording. First, the scratchpad was built <b>256 deep rather than 224</b>, because the write
+address is eight bits wide; restricting it to 224 would require address decode logic for no benefit.
+Second, the psum scratchpad accounts for 24&nbsp;×&nbsp;16&nbsp;=&nbsp;<b>384 of the design's 471
+flip-flops, 82&nbsp;%</b> of the register budget.
+</p>
+
+<h3>4.4 &nbsp; Resource utilisation</h3>
+<p>Out-of-context implementation, post-route:</p>
+<table>
+<tr><th>Resource</th><th class="num">Used</th><th class="num">Available</th><th class="num">%</th></tr>
+<tr><td>Slice LUTs</td><td class="num">544</td><td class="num">63 400</td><td class="num">0.86</td></tr>
+<tr><td>&nbsp;&nbsp;— LUT as logic</td><td class="num">432</td><td class="num">63 400</td><td class="num">0.68</td></tr>
+<tr><td>&nbsp;&nbsp;— LUT as distributed RAM</td><td class="num">112</td><td class="num">19 000</td><td class="num">0.59</td></tr>
+<tr><td>Slice registers</td><td class="num">471</td><td class="num">126 800</td><td class="num">0.37</td></tr>
+<tr><td>F7 multiplexers</td><td class="num">96</td><td class="num">31 700</td><td class="num">0.30</td></tr>
+<tr><td>Block RAM tiles</td><td class="num">0</td><td class="num">135</td><td class="num">0.00</td></tr>
+<tr><td>DSP48E1</td><td class="num">1</td><td class="num">240</td><td class="num">0.42</td></tr>
+</table>
+<p>
+Synthesis reported 563 LUTs, reduced to 544 by optimisation. The synthesis log also records that the
+stage-one pipeline registers were absorbed into the DSP block:
+</p>
+<pre>DSP Report: register w_r_reg is absorbed into DSP product.
+DSP Report: register x_r_reg is absorbed into DSP product.
+DSP Report: operator product is absorbed into DSP product.</pre>
+<p>
+so the multiplier and its input registers occupy dedicated silicon and cost no fabric at all.
+</p>
+
+<h3>4.5 &nbsp; Timing and maximum frequency</h3>
+<p>At the required 100 MHz the design meets timing with 0.407 ns to spare:</p>
+<table>
+<tr><th>Metric</th><th class="num">Value</th></tr>
+<tr><td>Worst negative slack</td><td class="num">+0.407 ns</td></tr>
+<tr><td>Worst hold slack</td><td class="num">+0.210 ns</td></tr>
+<tr><td>Failing endpoints</td><td class="num">0 of 1558</td></tr>
+</table>
+<p>The critical path is reported as:</p>
+<pre>Source:      product/CLK             (DSP48E1)
+Destination: psum_spad_reg[14][11]/D (FDRE)
+Data Path Delay: 9.260 ns  (logic 5.488 ns, route 3.772 ns)
+Logic Levels: 5  (CARRY4 x2, LUT4, LUT5, LUT6)</pre>
+<div class="key">
+The critical path is the <b>truncate-and-accumulate chain, not the multiply</b>. The configurable
+slice <span class="mono">product[shift+15 : shift]</span> is a 32-bit barrel shifter — the LUT4,
+LUT5 and LUT6 levels — and the 16-bit accumulate contributes the two carry levels. This is precisely
+the path that the paper's third pipeline stage would relieve, and it contradicts the reasoning given
+in Section 2.2 for omitting that stage.
+</div>
+
+<h4>Maximum frequency sweep</h4>
+<table>
+<tr><th class="num">Period</th><th class="num">Frequency</th><th class="num">WNS</th><th>Status</th></tr>
+<tr><td class="num">9.8 ns</td><td class="num">102.0 MHz</td><td class="num">+0.318 ns</td><td>met</td></tr>
+<tr><td class="num">9.6 ns</td><td class="num">104.2 MHz</td><td class="num">+0.321 ns</td><td>met</td></tr>
+<tr><td class="num">9.5 ns</td><td class="num">105.3 MHz</td><td class="num">+0.285 ns</td><td>met</td></tr>
+<tr><td class="num">9.3 ns</td><td class="num">107.5 MHz</td><td class="num">+0.207 ns</td><td>met</td></tr>
+<tr class="hi"><td class="num">9.0 ns</td><td class="num">111.1 MHz</td><td class="num">+0.002 ns</td><td>met</td></tr>
+</table>
+<p>
+<b>F<sub>max</sub> ≈ 111 MHz</b>, giving 11&nbsp;% headroom over the required 100 MHz. At 9.0 ns the
+slack is two picoseconds, which is as close to the limit as a tool will report.
+</p>
+<div class="note">
+<b>A methodological point.</b> F<sub>max</sub> cannot be obtained by subtracting the worst slack from a
+single relaxed run. The 10 ns run implies 1000/(10−0.407)&nbsp;=&nbsp;104 MHz, yet the design reaches
+111 MHz. Place-and-route is constraint driven: at a 10 ns target the tool found a 9.26 ns path and
+stopped optimising, while at 9.0 ns it reduced the same path to 8.998 ns. A sweep is necessary.
+</div>
+
+<h4>Independent confirmation from the board build</h4>
+<p>
+The board wrapper ties the truncation offset to a constant zero, which lets the barrel shifter
+collapse to plain wiring. The same PE at the same frequency then reports <b>+1.871 ns</b> of slack
+instead of +0.407 ns — 1.46 ns recovered from one constant. This isolates the configurable
+truncation as the dominant contributor to the critical path.
+</p>
+<p>Implementation also raised two design-rule warnings, both on the DSP block:</p>
+<pre>DPOP-1  DSP pe/product output P[47:0] is not pipelined (PREG=0). Pipelining the
+        DSP48 output will improve performance and often saves power ...
+
+DPOP-2  DSP pe/product multiplier stage is not pipelined (MREG=0). ... If there
+        is no registered adder/accumulator following the multiply function, two
+        pipeline stages are suggested.</pre>
+<p>
+The tool is recommending exactly the third pipeline stage that the paper implements and that this
+design omits, and notes that it would reduce power as well as raise frequency. Both are warnings;
+the design meets timing without them.
+</p>
+
+<h3>4.6 &nbsp; Power and zero gating</h3>
+<p>
+Power was first estimated without switching activity, then measured with SAIF annotation. The
+vectorless estimate at 100 MHz gives 95&nbsp;mW total, of which 11&nbsp;mW is dynamic and
+84&nbsp;mW is device static.
+</p>
+<p>
+An RTL-level SAIF was generated first, but Vivado annotated only <b>13&nbsp;% (179 of 1327)</b> of
+post-route nets, because synthesis renames and restructures almost every net. The run was repeated
+against the <b>post-implementation netlist</b>, where names match exactly; annotation then reached
+<b>97&nbsp;% (1287 of 1327)</b> and the confidence level rose from Medium to High.
+</p>
+<table>
+<tr><th>Case</th><th class="num">Zeros</th><th>Gating</th><th class="num">Total (W)</th><th class="num">Dynamic (W)</th><th class="num">Static (W)</th></tr>
+<tr><td>1</td><td class="num">0 %</td><td>on</td><td class="num">0.096</td><td class="num">0.012</td><td class="num">0.084</td></tr>
+<tr><td>2</td><td class="num">0 %</td><td>off</td><td class="num">0.096</td><td class="num">0.012</td><td class="num">0.084</td></tr>
+<tr><td>3</td><td class="num">50 %</td><td>on</td><td class="num">0.096</td><td class="num">0.012</td><td class="num">0.084</td></tr>
+<tr><td>4</td><td class="num">50 %</td><td>off</td><td class="num">0.096</td><td class="num">0.012</td><td class="num">0.084</td></tr>
+</table>
+<p>
+Vivado reports power to milliwatt resolution and the differences between these cases fall below it.
+To obtain a measurement rather than a rounded figure, net transitions were counted directly from the
+SAIF files:
+</p>
+<table>
+<tr><th>Case</th><th class="num">Zeros</th><th>Gating</th><th class="num">Transitions</th><th class="num">Change</th></tr>
+<tr><td>1</td><td class="num">0 %</td><td>on</td><td class="num">337 443</td><td class="num">−0.0 %</td></tr>
+<tr><td>2</td><td class="num">0 %</td><td>off</td><td class="num">337 447</td><td class="num">—</td></tr>
+<tr class="hi"><td>3</td><td class="num">50 %</td><td>on</td><td class="num">334 744</td><td class="num">−1.7 %</td></tr>
+<tr><td>4</td><td class="num">50 %</td><td>off</td><td class="num">340 639</td><td class="num">—</td></tr>
+</table>
+<p>
+With no zeros in the input, gating changes nothing — the correct negative control, confirming that
+the mechanism acts only where it should. On the paths that gating actually targets:
+</p>
+<table>
+<tr><th>Signal group</th><th class="num">Gating off</th><th class="num">Gating on</th><th class="num">Change</th></tr>
+<tr class="hi"><td>DSP multiplier <span class="mono">ACOUT</span></td><td class="num">1 358</td><td class="num">906</td><td class="num">−33.3 %</td></tr>
+<tr class="hi"><td>DSP multiplier <span class="mono">BCOUT</span></td><td class="num">15 120</td><td class="num">10 926</td><td class="num">−27.7 %</td></tr>
+<tr class="hi"><td>psum write-enable logic</td><td class="num">180</td><td class="num">130</td><td class="num">−27.8 %</td></tr>
+<tr><td>DSP <span class="mono">PCOUT</span></td><td class="num">29 302</td><td class="num">28 740</td><td class="num">−1.9 %</td></tr>
+</table>
+<div class="key">
+In case 3, <b>400 of 1440</b> multiply-accumulate cycles were gated — <b>27.8&nbsp;%</b> — and the
+transitions on the gated paths fall by <b>27.8&nbsp;%</b>. The correspondence is exact. The gating
+mechanism does precisely what the paper describes.
+</div>
+
+<h3>4.7 &nbsp; Comparison with the reported 45 % saving</h3>
+<p>
+Section V-C of the paper reports a 45&nbsp;% PE power saving from gating. The same mechanism here
+reduces total design switching by 1.7&nbsp;% and produces no change in reported power. The
+discrepancy has three causes, none of which indicates a fault in the implementation.
+</p>
+<table>
+<tr><th style="width:30%">Cause</th><th>Explanation</th></tr>
+<tr><td><b>Static power dominates</b></td><td>84 mW of the 95 mW total is device leakage, which gating cannot affect. Even eliminating all dynamic power would save about 12 % of the total. On a 65 nm ASIC, leakage is a far smaller fraction of PE power</td></tr>
+<tr><td><b>Clock and control are the bulk of the dynamic component</b></td><td>The state machine, the counters, the 471 flip-flops and the clock distribution switch every cycle whether or not a multiply is gated. The paper's figure covers the PE datapath and its scratchpads, not a complete clocked design on reconfigurable fabric</td></tr>
+<tr><td><b>FPGA routing capacitance</b></td><td>Programmable interconnect carries far more capacitance than ASIC local wiring, so the fixed cost per toggle is higher and the gated datapath is a smaller share of the whole</td></tr>
+</table>
+<p>
+The defensible conclusion is that the gating mechanism is verified working — demonstrated by a
+27.8&nbsp;% reduction on exactly the paths it targets, matching the 27.8&nbsp;% of cycles that were
+gated — but that an FPGA is the wrong substrate on which to reproduce an ASIC PE-level power figure.
+</p>
+
+<!-- ========================= 5 ========================= -->
+<h2 class="pb">5 &nbsp; FPGA demonstration</h2>
+<p>
+The PE was demonstrated on a Nexys&nbsp;4&nbsp;DDR board. The wrapper
+<span class="mono">pe_nexys4_top.v</span> holds the case-0 data in ROM, loads the filter scratchpad,
+runs the convolution, captures the six partial sums, and <b>compares them on-chip against the
+expected values</b>. The board build meets timing with +1.871 ns of slack, routes with zero errors,
+and uses 472 LUTs, 646 registers and one DSP block.
+</p>
+<table>
+<tr><th>Control</th><th>Function</th></tr>
+<tr><td><span class="mono">CPU_RESETN</span></td><td>Reset; the convolution runs once automatically on release</td></tr>
+<tr><td><span class="mono">BTNC</span></td><td>Re-run</td></tr>
+<tr><td><span class="mono">SW[2:0]</span></td><td>Selects which of the six partial sums is displayed</td></tr>
+<tr><td><span class="mono">SW[7]</span></td><td>Zero gating enable</td></tr>
+<tr><td>Digits 3–0 / digit 4</td><td>Selected partial sum in hexadecimal / its index</td></tr>
+<tr><td>LED0 / LED1</td><td>Busy / done</td></tr>
+<tr><td><b>LED2</b></td><td><b>All six results match the expected values</b></td></tr>
+</table>
+
+<figure>
+  <img src="img/fig_board_r0.jpg" alt="Board showing result 0">
+  <figcaption><b>Figure 6 — Result 0.</b> The display reads <span class="mono">0 0005</span>:
+  index 0, value 5. LED1 and LED2 are lit, so the design has finished and its on-chip comparison
+  against all six expected values has passed.</figcaption>
+</figure>
+
+<div class="grid2">
+  <figure><img src="img/fig_board_r1.jpg" alt="Result 1">
+    <figcaption><b>Figure 7 — Result 1.</b> <span class="mono">1 0032</span> — 0x32 = 50.</figcaption></figure>
+  <figure><img src="img/fig_board_r2.jpg" alt="Result 2">
+    <figcaption><b>Figure 8 — Result 2.</b> <span class="mono">2 000B</span> — 0x0B = 11.</figcaption></figure>
+  <figure><img src="img/fig_board_r3.jpg" alt="Result 3">
+    <figcaption><b>Figure 9 — Result 3.</b> <span class="mono">3 006E</span> — 0x6E = 110.</figcaption></figure>
+  <figure><img src="img/fig_board_r4.jpg" alt="Result 4">
+    <figcaption><b>Figure 10 — Result 4.</b> <span class="mono">4 0012</span> — 0x12 = 18.</figcaption></figure>
+  <figure><img src="img/fig_board_r5.jpg" alt="Result 5">
+    <figcaption><b>Figure 11 — Result 5.</b> <span class="mono">5 00B4</span> — 0xB4 = 180. The six
+    displayed values are 5, 50, 11, 110, 18 and 180, matching both the hand calculation and the
+    Python reference model exactly.</figcaption></figure>
+</div>
+
+<div class="key">
+Toggling <span class="mono">SW[7]</span> and re-running produces identical results with LED2 still
+lit. Zero gating changes the switching activity of the design without changing a single output
+value or the number of cycles taken — the paper's claim, demonstrated live on hardware.
+</div>
+
+<figure>
+  <img src="img/fig_hwmgr.jpg" alt="Vivado hardware manager">
+  <figcaption><b>Figure 12 — Programming the device.</b> Vivado Hardware Manager connected to the
+  <span class="mono">xc7a100t</span> over the Digilent JTAG cable.</figcaption>
+</figure>
+
+<!-- ========================= 6 ========================= -->
+<h2 class="pb">6 &nbsp; Conclusions and future work</h2>
+<p>
+A parameterised Eyeriss row-stationary processing element was implemented in Verilog-2001, verified
+against an independent Python reference model across seven configurations including the corner cases
+S&nbsp;=&nbsp;12 and p&nbsp;=&nbsp;1, synthesised and implemented for the Artix-7, analysed for power
+using switching activity captured from a post-implementation netlist simulation, and demonstrated on
+hardware with an on-chip self-check.
+</p>
+<p><b>The quantitative results.</b></p>
+<table>
+<tr><th>Metric</th><th class="num">Result</th></tr>
+<tr><td>Functional correctness</td><td class="num">7 of 7 cases bit-exact</td></tr>
+<tr><td>External operand reads versus a no-scratchpad baseline</td><td class="num">80 against 2880 — 36 ×</td></tr>
+<tr><td>Area</td><td class="num">544 LUTs, 471 FF, 1 DSP, 0 BRAM</td></tr>
+<tr><td>Maximum frequency</td><td class="num">111 MHz</td></tr>
+<tr><td>Transition reduction on gated paths</td><td class="num">27.8 %, against 27.8 % of cycles gated</td></tr>
+</table>
+
+<p><b>Two findings that contradict our initial reasoning.</b></p>
+<p>
+The two-stage pipeline was chosen on the argument that a DSP48E1 completes a 16×16 multiply
+comfortably within 10 ns, making the paper's third stage unnecessary. Implementation showed that the
+critical path is not the multiply but the configurable truncation and accumulate that follow it, and
+tying the truncation offset to a constant recovered 1.46 ns of slack. Vivado independently raised
+two design-rule warnings recommending exactly the omitted pipeline stage, noting that it would
+improve power as well as frequency. The original reasoning was correct about the multiplier and
+wrong about what dominates the path.
+</p>
+<p>
+Similarly, the gating experiment was set up expecting to approach the paper's 45&nbsp;% figure.
+Measurement showed 1.7&nbsp;% of total switching, and understanding why — static power at
+88&nbsp;% of the total, clock and control dominating the dynamic component, FPGA routing
+capacitance — proved more instructive than the number itself. The exact agreement between the
+27.8&nbsp;% of gated cycles and the 27.8&nbsp;% reduction on gated paths is the result that
+actually validates the mechanism.
+</p>
+
+<p><b>Future work.</b></p>
+<table>
+<tr><th style="width:34%">Change</th><th>Expected effect</th></tr>
+<tr><td>Register the DSP output (PREG, MREG)</td><td>Relieves the measured critical path; should raise F<sub>max</sub> well beyond 111 MHz and reduce dynamic power, at one extra cycle of latency</td></tr>
+<tr><td>Compile-time truncation offset</td><td>Removes the barrel shifter entirely — worth 1.46 ns as measured — at the cost of a separate bitstream per layer</td></tr>
+<tr><td>Channel interleaving, q &gt; 1</td><td>Fig. 6(c) of the paper; needs q·S ifmap entries and a second set of window pointers, and increases arithmetic intensity per scratchpad read</td></tr>
+<tr><td>Overlap the drain phase with the next window</td><td>Removes the p + 2 cycle overhead per window, about 27 % of the cycle count at S = 3, p = 16</td></tr>
+<tr><td>Assemble PEs into a PE set</td><td>The natural next step toward the full accelerator: filter rows multicast horizontally, ifmap rows diagonally, partial sums accumulated vertically</td></tr>
+</table>
+
+<h2>References</h2>
+<p style="font-size:9.5pt">
+[1] &nbsp; Y.-H. Chen, T. Krishna, J. S. Emer and V. Sze, “Eyeriss: An Energy-Efficient Reconfigurable
+Accelerator for Deep Convolutional Neural Networks,” <i>IEEE Journal of Solid-State Circuits</i>,
+vol. 52, no. 1, pp. 127–138, January 2017.
+</p>
+<p style="font-size:9.5pt">
+[2] &nbsp; Xilinx, <i>Vivado Design Suite User Guide: Power Analysis and Optimization</i> (UG907), 2020.1.
+</p>
+<p style="font-size:9.5pt">
+[3] &nbsp; Digilent, <i>Nexys 4 DDR FPGA Board Reference Manual</i> and master XDC constraints.
+</p>
+
+<h2>Appendix A &nbsp; Repository contents</h2>
+<p>
+All sources, scripts, generated vectors and measured results are in the course repository at
+<span class="mono">github.com/Mohameedamr/ELCT918</span>, under <span class="mono">Lab5 assignment/</span>.
+</p>
+<pre>rtl/eyeriss_rs_pe.v        the processing element
+rtl/mac_pe_baseline.v      no-scratchpad baseline
+rtl/pe_nexys4_top.v        Nexys 4 DDR demonstration wrapper
+tb/tb_eyeriss_rs_pe.v      PE testbench, also drives the SAIF power runs
+tb/tb_mac_pe_baseline.v    baseline testbench and access counter
+python/ref_model.py        golden model, cycle-accurate model, vector generator
+vec/                       generated test vectors
+sim/run_modelsim.do        compile and run both testbenches
+sim/wave_case0.do          the annotated waveform of Figures 4 and 5
+sim/ooc_impl.tcl           out-of-context synthesis and implementation
+sim/fmax_sweep.tcl         maximum frequency sweep
+sim/run_power_gate.bat     post-implementation netlist SAIF power flow
+sim/pe_ooc.xdc             100 MHz out-of-context constraint
+sim/nexys4ddr.xdc          board pin constraints
+docs/design_decisions.md   Section 2.2 in source form
+docs/results.md            every measured number in this report</pre>
+
+</body>
+</html>

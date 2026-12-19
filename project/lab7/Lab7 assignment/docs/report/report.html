@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ELCT918 Lab Assignment 7 — Memories, Power and the Limits of the FPGA</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 16mm 16mm; }
+  @page :first { margin: 0; }
+
+  :root{
+    --ink:#15202b; --muted:#5a6672; --rule:#d7dde3;
+    --accent:#1b4965; --accent2:#2a7f9e; --warm:#b5651d;
+    --good:#2e7d32; --bad:#c62828; --panel:#f4f7f9;
+  }
+  *{box-sizing:border-box}
+  body{
+    font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;
+    color:var(--ink); font-size:9.6pt; line-height:1.52; margin:0;
+  }
+
+  /* ---------------- cover ---------------- */
+  .cover{
+    height:297mm; width:210mm; position:relative; overflow:hidden;
+    background:#ffffff; color:var(--ink); page-break-after:always;
+  }
+  .cover .grid{
+    position:absolute; inset:0; opacity:.5;
+    background-image:
+      linear-gradient(rgba(27,73,101,.07) .5px, transparent .5px),
+      linear-gradient(90deg, rgba(27,73,101,.07) .5px, transparent .5px);
+    background-size:17mm 17mm;
+  }
+  .cover .band{
+    position:absolute; left:0; top:0; width:100%; height:9mm;
+    background:linear-gradient(90deg,var(--accent) 0%,var(--accent2) 55%,#7fb8cf 100%);
+  }
+  /* stylised memory map: a block of "tiles", the filled ones shaded */
+  .cover .tiles{ position:absolute; right:18mm; top:50mm; }
+  .cover .tiles span{
+    display:inline-block; width:7.5mm; height:3.1mm; margin:0 1.1mm 1.5mm 0;
+    background:#e6ecf1; border-radius:.6mm;
+  }
+  .cover .tiles span.on{ background:var(--accent2); }
+  .cover .tiles span.hot{ background:var(--warm); }
+
+  .cover .inner{ position:relative; padding:30mm 20mm 0 20mm; }
+  .eyebrow{ letter-spacing:.30em; text-transform:uppercase; font-size:8.2pt;
+            color:var(--accent2); margin-bottom:5mm; font-weight:600; }
+  .cover h1{ font-size:30pt; line-height:1.1; margin:0 0 3mm 0; font-weight:700;
+             letter-spacing:-.4px; color:var(--accent); }
+  .cover h2{ font-size:13.2pt; font-weight:400; color:#44586a; margin:0 0 11mm 0; line-height:1.4; }
+  .rule{ width:46mm; height:2.4px; background:linear-gradient(90deg,var(--accent2),transparent); margin:0 0 11mm 0; }
+
+  .facts{ display:grid; grid-template-columns:1fr 1fr; gap:4.5mm 9mm; max-width:118mm; }
+  .fact .k{ font-size:7.6pt; letter-spacing:.17em; text-transform:uppercase; color:var(--muted); }
+  .fact .v{ font-size:10.6pt; color:var(--ink); }
+
+  .arch{ margin-top:13mm; max-width:170mm; }
+  .arch .archk{ font-size:7.6pt; letter-spacing:.17em; text-transform:uppercase;
+                color:var(--muted); margin-bottom:4mm; }
+  .arch svg{ width:100%; height:auto; }
+
+  .headline{
+    position:absolute; left:20mm; right:20mm; bottom:44mm;
+    border-top:1px solid var(--rule); padding-top:7mm;
+    display:grid; grid-template-columns:repeat(4,1fr); gap:5mm;
+  }
+  .headline .n{ font-size:17pt; color:var(--accent); font-weight:700; line-height:1; }
+  .headline .l{ font-size:7.7pt; color:var(--muted); margin-top:2mm; line-height:1.35; }
+
+  .cover .foot{
+    position:absolute; left:20mm; right:20mm; bottom:16mm;
+    display:flex; justify-content:space-between; align-items:flex-end;
+    font-size:8.6pt; color:var(--muted);
+    border-top:1px solid var(--rule); padding-top:5mm;
+  }
+  .cover .foot b{ color:var(--ink); font-weight:600; }
+
+  /* ---------------- body ---------------- */
+  h2.sec{
+    font-size:15pt; color:var(--accent); margin:0 0 1mm 0;
+    padding-bottom:1.6mm; border-bottom:2px solid var(--accent);
+    page-break-after:avoid;
+  }
+  h2.sec .tag{ float:right; font-size:8.6pt; color:var(--muted); font-weight:400; padding-top:4mm; }
+  h3{ font-size:11pt; color:var(--accent2); margin:6mm 0 1.5mm 0; page-break-after:avoid; }
+  h4{ font-size:9.6pt; color:var(--ink); margin:4mm 0 1mm 0; page-break-after:avoid; }
+  p{ margin:0 0 2.4mm 0; text-align:justify; }
+  .lead{ font-size:10.2pt; color:#243542; }
+  ul,ol{ margin:0 0 2.6mm 0; padding-left:5mm; }
+  li{ margin-bottom:1.1mm; }
+  code{ font-family:"Consolas","DejaVu Sans Mono",monospace; font-size:8.7pt;
+        background:#eef3f6; padding:.4mm 1mm; border-radius:1mm; }
+  pre{ font-family:"Consolas","DejaVu Sans Mono",monospace; font-size:8.1pt;
+       background:#0f1f2b; color:#d7e6ef; padding:3mm 3.5mm; border-radius:1.4mm;
+       overflow:hidden; white-space:pre-wrap; line-height:1.4; margin:0 0 3mm 0; }
+  pre.plain{ background:var(--panel); color:#1d2b36; border:1px solid var(--rule); }
+
+  table{ border-collapse:collapse; width:100%; margin:0 0 3mm 0; font-size:8.7pt; }
+  th,td{ border:1px solid var(--rule); padding:1.5mm 2mm; text-align:left; vertical-align:top; }
+  th{ background:var(--panel); font-weight:600; color:var(--accent); }
+  td.n,th.n{ text-align:right; font-variant-numeric:tabular-nums; }
+  tr.hi td{ background:#eaf5ea; font-weight:600; }
+  tr.bad td{ background:#fdeeee; }
+
+  figure{ margin:0 0 4mm 0; page-break-inside:avoid; }
+  figure img{ width:100%; border:1px solid var(--rule); border-radius:1.4mm; }
+  figure img.shot{ border:1px solid #c6ced5; }
+  figcaption{ font-size:8pt; color:var(--muted); margin-top:1.4mm; }
+  figcaption b{ color:var(--ink); }
+
+  .q{ background:var(--panel); border-left:3px solid var(--accent2);
+      padding:2.6mm 3.4mm; margin:0 0 3mm 0; page-break-inside:avoid; }
+  .q .qq{ font-weight:600; color:var(--accent); margin-bottom:1.4mm; }
+  .q p:last-child{ margin-bottom:0; }
+
+  .note{ border-left:3px solid var(--warm); background:#fdf6ef;
+         padding:2.6mm 3.4mm; margin:0 0 3mm 0; page-break-inside:avoid; }
+  .note b{ color:var(--warm); }
+  .todo{ border-left:3px solid var(--bad); background:#fdeeee;
+         padding:2.6mm 3.4mm; margin:0 0 3mm 0; page-break-inside:avoid; }
+  .todo b{ color:var(--bad); }
+
+  .kpi{ display:grid; grid-template-columns:repeat(4,1fr); gap:3mm; margin:0 0 4mm 0; }
+  .kpi div{ border:1px solid var(--rule); border-radius:1.4mm; padding:2.4mm 3mm; background:#fff; }
+  .kpi .n{ font-size:14pt; font-weight:700; color:var(--accent); line-height:1.05; }
+  .kpi .l{ font-size:7.6pt; color:var(--muted); margin-top:1.2mm; line-height:1.3; }
+
+  .pb{ page-break-before:always; }
+  .nb{ page-break-inside:avoid; }
+  .two{ display:grid; grid-template-columns:1fr 1fr; gap:4mm; }
+  .small{ font-size:8.3pt; color:var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<div class="cover">
+  <div class="grid"></div>
+  <div class="band"></div>
+  <div class="tiles">
+    <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><br>
+    <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><br>
+    <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><br>
+    <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><br>
+    <span class="hot"></span><span class="hot"></span><span></span><span></span><br>
+    <span></span><span></span><span></span><span></span><br>
+    <span></span><span></span><span></span><span></span><br>
+  </div>
+
+  <div class="inner">
+    <div class="eyebrow">ELCT918 &nbsp;·&nbsp; Selected Topics in AI Accelerators Hardware Design</div>
+    <h1>Memories, Power and the<br>Limits of the FPGA</h1>
+    <h2>DDR2, Block RAM and Design Space Exploration<br>on the Nexys 4 DDR (Artix-7 XC7A100T)</h2>
+    <div class="rule"></div>
+
+    <div class="facts">
+      <div class="fact"><div class="k">Lab Assignment</div><div class="v">No. 7</div></div>
+      <div class="fact"><div class="k">Target device</div><div class="v">xc7a100tcsg324-1</div></div>
+      <div class="fact"><div class="k">Submitted by</div><div class="v">Mohamed Amr · Amr Walid Elkamash</div></div>
+      <div class="fact"><div class="k">Toolchain</div><div class="v">Vivado 2020.1 · ModelSim ASE 10.1d</div></div>
+      <div class="fact"><div class="k">Course instructor</div><div class="v">Dr. Eman Azab</div></div>
+      <div class="fact"><div class="k">Teaching assistant</div><div class="v">MSc Eng. Nour ElShahawy</div></div>
+    </div>
+
+    <div class="arch">
+      <div class="archk">One controller · two memories · the same handshake</div>
+      <svg viewBox="0 0 1020 250" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="a" viewBox="0 0 10 10" refX="9" refY="5"
+                  markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#2a7f9e"/>
+          </marker>
+          <style>
+            .bx   { fill:#f4f7f9; stroke:#2a7f9e; stroke-width:1.6; rx:7; }
+            .bxm  { fill:#e3eef4; stroke:#1b4965; stroke-width:2.2; rx:7; }
+            .bxe  { fill:#fdf0e0; stroke:#b5651d; stroke-width:1.8; rx:7; }
+            .t    { fill:#15202b; font-family:Consolas,monospace; font-size:21px; text-anchor:middle; }
+            .ts   { fill:#5a6672; font-family:'Segoe UI',sans-serif; font-size:15px; text-anchor:middle; }
+            .tb   { fill:#1b4965; font-family:'Segoe UI',sans-serif; font-size:16px; text-anchor:middle; font-weight:600; }
+            .tbw  { fill:#b5651d; font-family:'Segoe UI',sans-serif; font-size:16px; text-anchor:middle; font-weight:600; }
+            .ln   { stroke:#2a7f9e; stroke-width:1.8; fill:none; marker-end:url(#a); }
+          </style>
+        </defs>
+
+        <!-- shared controller -->
+        <rect class="bxm" x="8"  y="68"  width="176" height="86"/>
+        <text class="t"  x="96"  y="105">mem_ctrl</text>
+        <text class="ts" x="96"  y="130">6 patterns</text>
+
+        <!-- split -->
+        <path class="ln" d="M184,94 L214,94 L214,42 L252,42"/>
+        <path class="ln" d="M184,128 L214,128 L214,186 L252,186"/>
+
+        <!-- BRAM path -->
+        <rect class="bx" x="256" y="12" width="150" height="62"/>
+        <text class="t"  x="331" y="50">bram_if</text>
+        <path class="ln" d="M406,42 L452,42"/>
+        <rect class="bx" x="456" y="12" width="150" height="62"/>
+        <text class="t"  x="531" y="50">bram</text>
+        <text class="tb" x="760" y="36">66.7 MB/s · 32-bit</text>
+        <text class="ts" x="760" y="60">16 BRAM tiles on-chip</text>
+
+        <!-- DDR path -->
+        <rect class="bx" x="256" y="156" width="150" height="62"/>
+        <text class="t"  x="331" y="194">ddr_if</text>
+        <path class="ln" d="M406,186 L452,186"/>
+        <rect class="bx" x="456" y="156" width="150" height="62"/>
+        <text class="t"  x="531" y="194">ram2ddr</text>
+        <path class="ln" d="M606,186 L652,186"/>
+        <rect class="bx" x="656" y="156" width="104" height="62"/>
+        <text class="t"  x="708" y="194">MIG</text>
+        <path class="ln" d="M760,186 L806,186"/>
+        <rect class="bxe" x="810" y="156" width="150" height="62"/>
+        <text class="t"  x="885" y="194">DDR2</text>
+        <text class="tbw" x="885" y="240">5.68 MB/s · 128 MiB</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="headline">
+    <div><div class="n">0 errors</div><div class="l">in 67 108 864 DDR2 words<br>(full 128 MiB verified)</div></div>
+    <div><div class="n">11.7×</div><div class="l">BRAM faster than DDR2 read,<br>same controller</div></div>
+    <div><div class="n">687×</div><div class="l">more energy per bit from<br>DDR2 than from block RAM</div></div>
+    <div><div class="n">96 PEs</div><div class="l">fit on one XC7A100T;<br>slices are the limit</div></div>
+  </div>
+
+  <div class="foot">
+    <div><b>Public repository</b> &nbsp; github.com/Mohameedamr/ELCT918 &nbsp;·&nbsp; folder <b>Lab7 assignment</b></div>
+    <div>December 2026</div>
+  </div>
+</div>
+
+<!-- ============================ OVERVIEW ============================ -->
+<h2 class="sec">Overview and headline results <span class="tag">Summary</span></h2>
+
+<p class="lead">Both memories of the Nexys 4 DDR were brought up and driven by
+<em>the same traffic controller</em>, with the same six data patterns, the same
+four-phase handshake and the same cycle counters. Only the adapter between the
+controller and the memory differs. That is the single design decision the whole
+report rests on: it makes every bandwidth number a measurement of the
+<em>memory</em> rather than of two different controllers.</p>
+
+<pre class="plain">mem_ctrl ──▶ bram_if ──▶ bram                                 (Task 2, 32-bit, on-chip)
+mem_ctrl ──▶ ddr_if  ──▶ ram2ddr ──▶ MIG "ddr" ──▶ DDR2       (Task 1, 16-bit, 128 MiB)</pre>
+
+<table>
+  <tr><th>Task</th><th>What was required</th><th>Outcome</th></tr>
+  <tr><td>1 · DDR2</td><td>MIG bring-up, verify 128 MiB, measure bandwidth</td>
+      <td><b>Complete.</b> 0 errors in 2<sup>26</sup> words. 11.11 MB/s write, 5.68 MB/s read.</td></tr>
+  <tr><td>2 · Block RAM</td><td>Parameterised BRAM, self-checking TB, board sweep, bandwidth</td>
+      <td><b>Complete.</b> All tests PASS in simulation and on the board. 66.7 MB/s.</td></tr>
+  <tr><td>3 · Power vs data</td><td>SAIF-based power for 2 memories × 2 ops × 5 patterns</td>
+      <td><b>Complete</b>, including the TN-47-04 DRAM bonus. BRAM SAIF matched 100 % of nets.</td></tr>
+  <tr><td>4.1 · Max BRAM</td><td>Storage efficiency η for 5 widths; maximum depth</td>
+      <td><b>Complete.</b> η: 10 of 10 predicted correctly. Depth: 26 implemented points, max 4.19 Mbit.</td></tr>
+  <tr><td>4.2 · Max PEs</td><td>pe_array sweep, DSP vs LUT multiplier, limiting resource</td>
+      <td><b>Complete.</b> 96 PEs fit; slices limit the design; a DSP is worth ≈319 LUTs.</td></tr>
+</table>
+
+<div class="note">
+  <b>Status of this report.</b> All five tasks are complete and written up from
+  measurements — including the Task 3 bonus DRAM estimate and the full Task 4.1
+  depth sweep. Nothing here is filled in from expectation: every number comes
+  from a tool report, a board reading or a cycle-accurate model, and the two
+  places where a prediction turned out to be wrong are reported as such
+  (§4.1 and the appendix).
+</div>
+
+<h3>The two numbers that frame everything else</h3>
+
+<div class="kpi">
+  <div><div class="n">6</div><div class="l">cycles per block RAM access<br>(handshake-bound)</div></div>
+  <div><div class="n">18</div><div class="l">cycles per DDR2 write<br>(interface-bound, exactly)</div></div>
+  <div><div class="n">35.24</div><div class="l">cycles per DDR2 read<br>(DRAM latency)</div></div>
+  <div><div class="n">1200</div><div class="l">MB/s theoretical DDR2<br>vs 5.68 measured</div></div>
+</div>
+
+<p>A single 16-bit word crosses the DDR2 pins in about 13 ns, yet each write
+occupies the interface for 180 ns. The data bus is busy roughly 7 % of the
+time and the other 93 % is the interface waiting on itself. That gap — not the
+DRAM — is what Task 1.4 is really about, and it is the quantitative
+justification for the row-stationary dataflow built in Lab Assignment 5:
+<em>fetch a working set from DDR2 once, then re-read it from on-chip memory
+every cycle.</em></p>
+
+<!-- ============================ TASK 1 ============================ -->
+<h2 class="sec pb">Task 1 — DDR2 memory setup <span class="tag">Complete</span></h2>
+
+<p class="lead">All 128 MiB of the on-board DDR2 (MT47H64M16HR-25E) were written
+and read back through the MIG with <b>zero errors in 67 108 864 words</b>.
+The design measured <b>11.11 MB/s write</b> and <b>5.68 MB/s read</b> against a
+theoretical 1200 MB/s.</p>
+
+<h3>1.1 — IP configuration</h3>
+
+<figure>
+  <img class="shot" src="img/f_mig_summary.png" alt="MIG Summary page">
+  <figcaption><b>Figure 1.1</b> — MIG 7-Series Summary page. Module name
+  <code>ddr</code>, System Clock <em>No Buffer</em>, Reference Clock <em>Use
+  System Clock</em>, XADC instantiation <em>Disabled</em>, Internal Vref
+  enabled, DCI on DQ/DQS/DM. The XADC setting matters to the RTL:
+  <code>device_temp_i</code> is tied to zero in the top level, which is only
+  correct because the MIG is not instantiating its own XADC.</figcaption>
+</figure>
+
+<table>
+  <tr><th>MIG setting</th><th>Value</th><th>Why</th></tr>
+  <tr><td>Memory part</td><td>MT47H64M16HR-25E, ×16, data mask on</td><td>the part fitted to the Nexys 4 DDR</td></tr>
+  <tr><td>Memory clock period</td><td class="n">3333 ps (300 MHz)</td><td>sets <code>tCK</code>; the figure used in the theoretical bandwidth</td></tr>
+  <tr><td>PHY : controller ratio</td><td>2:1</td><td>gives <code>ui_clk</code> = 150 MHz and a 64-bit app data bus</td></tr>
+  <tr><td>Input clock period</td><td class="n">5000 ps (200 MHz)</td><td><b>not</b> the memory period — see the note below</td></tr>
+  <tr><td>System / reference clock</td><td>No Buffer / Use System Clock</td><td>IDELAYCTRL takes its 200 MHz from <code>sys_clk_i</code></td></tr>
+  <tr><td>Reset polarity</td><td>ACTIVE LOW</td><td><code>ram2ddr</code> takes active-high and inverts internally</td></tr>
+  <tr><td>Interface</td><td>native (AXI off), ordering Strict, BL8</td><td>the wrapper drives the native app interface</td></tr>
+  <tr><td>Pin-out</td><td>Digilent Nexys 4 DDR rev C, 46 pins</td><td>from <code>mig.prj</code> in <code>Digilent/vivado-boards</code></td></tr>
+</table>
+
+<div class="note">
+<b>A contradiction in the tutorial slides, and how it was resolved.</b>
+Slide 7 gives <em>Input Clock Period = 5000 ps</em>; slides 11 and 13 give
+3333/3332 ps. Slide 7 is correct, and the reason is worth stating rather than
+quoting: <b>3333 ps is the memory clock period</b> and belongs on the Memory
+page. The System page asks what is fed into <code>sys_clk_i</code>, which is
+<code>clk_out1</code> from the Clocking Wizard at 200 MHz = 5000 ps. Setting
+<em>Reference Clock = Use System Clock</em> pins it further, because IDELAYCTRL
+requires 200 MHz ±10 MHz. The 3333 ps figure has simply leaked into the wrong
+row of the slide. The generated <code>ddr_mig.v</code> confirms the resolution:
+<code>CLKIN_PERIOD = 4999 ps</code>, <code>CLKFBOUT_MULT = 6</code>,
+<code>DIVCLK_DIVIDE = 1</code> → VCO 1200 MHz, <code>CLKOUT3_DIVIDE = 8</code>
+→ <code>ui_clk</code> = 150 MHz, <code>tCK = 3333 ps</code>, burst length 8,
+CAS latency 5.
+</div>
+
+<h4>Clocking Wizard <code>clk_wiz_0</code></h4>
+
+<figure>
+  <img class="shot" src="img/f_clkwiz.png" alt="Clocking Wizard summary">
+  <figcaption><b>Figure 1.2</b> — Clocking Wizard summary: MMCM with D = 1 and
+  M = 10, <code>clk_out1</code> = CLKOUT0 ÷ 5 = 200 MHz, <code>clk_out2</code>
+  = CLKOUT1 ÷ 10 = 100 MHz.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Output</th><th>Derivation</th><th>Frequency</th><th>Jitter (pk-pk)</th><th>Drives</th></tr>
+  <tr><td>primitive</td><td>MMCM, D = 1, M = 10.000</td><td class="n">VCO 1000 MHz</td><td class="n">—</td><td>—</td></tr>
+  <tr><td><code>clk_out1</code></td><td>CLKOUT0 ÷ 5.000</td><td class="n">200 MHz</td><td class="n">114.8 ps</td><td>MIG <code>sys_clk_i</code> + IDELAYCTRL</td></tr>
+  <tr><td><code>clk_out2</code></td><td>CLKOUT1 ÷ 10</td><td class="n">100 MHz</td><td class="n">131.0 ps</td><td>all user logic</td></tr>
+</table>
+
+<p>Both outputs come from the same VCO, so the 100 MHz user domain and the
+MIG's 150 MHz <code>ui_clk</code> are phase-locked to one another. That is not
+a detail — it is why the per-write cycle count below is <em>exactly</em> an
+integer.</p>
+
+<h3>1.2 — The traffic controller</h3>
+
+<p>Task 1.2 asks for a controller that writes a selectable pattern over
+[A_START, A_END], reads it back, counts mismatches, and uses the four-phase
+handshake on <code>ram_ack_o</code> rather than fixed wait times. That
+controller is <code>mem_ctrl.v</code>, and it is deliberately the
+<em>same file</em> used for the block RAM in Task 2.</p>
+
+<p>It never stores what it wrote. The write pass emits
+<code>pat(addr, pattern, lfsr)</code> and the read pass recomputes the same
+function and compares. That matters here specifically: a 128 MiB sweep cannot
+keep a shadow copy anywhere on the FPGA, so a controller that remembered its
+own data would not scale to this task at all. The LFSR is re-seeded at the
+start of each pass so the pseudo-random pattern is reproducible between the
+two.</p>
+
+<p><code>ddr_if.v</code> is the adapter, and it does two things
+<code>bram_if.v</code> does not have to:</p>
+
+<ul>
+  <li><b>It crosses clock domains.</b> <code>ram2ddr</code> runs its state
+  machine in <code>ui_clk</code>, and its own header requires
+  <code>ram_ack_o</code> and <code>calib_o</code> to pass through two flops
+  before use. <code>ram_dq_o</code> is not synchronised and does not need to
+  be: it is stable long before <code>ack</code> rises, so the synchronised
+  <code>ack</code> is a safe qualifier for sampling it.</li>
+  <li><b>It speaks the wrapper's protocol.</b> <code>ram2ddr</code> wants the
+  address and data presented with every enable <em>inactive</em> for a setup
+  period, and only then the enables asserted. <code>ddr_if</code> runs that
+  sequence internally and presents <code>mem_ctrl</code> with the same plain
+  handshake <code>bram_if</code> does.</li>
+</ul>
+
+<p>There is also a timeout: if an access never acknowledges within 655 µs the
+bus is released and <code>LED[4]</code> lights. That turned out to be the
+single most valuable line of code in the task — see §1.5.</p>
+
+<h3>1.3 — Running over the full 128 MiB</h3>
+
+<p>Pattern 5 (address-as-data), write pass then read pass, full range. Address-as-data
+is the right choice for the correctness run because it is the only pattern that
+catches a stuck or swapped address line; an all-zeros pattern would pass happily
+on a memory whose address bits were shorted together.</p>
+
+<table>
+  <tr><th>Pass</th><th class="n">Display (hex)</th><th class="n">Cycles</th><th class="n">Cycles/word</th><th class="n">Time</th><th class="n">Bandwidth</th></tr>
+  <tr><td>write</td><td class="n"><code>48000001</code></td><td class="n">1 207 959 553</td><td class="n"><b>18.000</b></td><td class="n">12.08 s</td><td class="n"><b>11.11 MB/s</b></td></tr>
+  <tr><td>read</td><td class="n"><code>8CF3CF31</code></td><td class="n">2 364 788 529</td><td class="n"><b>35.24</b></td><td class="n">23.65 s</td><td class="n"><b>5.68 MB/s</b></td></tr>
+  <tr class="hi"><td>both</td><td class="n">—</td><td class="n">3 572 748 082</td><td class="n">—</td><td class="n">35.73 s</td><td class="n">7.51 MB/s</td></tr>
+</table>
+
+<pre class="plain">bytes per pass = 2^26 words × 2 B = 134 217 728 B
+time           = cycles × 10 ns
+bandwidth      = bytes / time                  (MB = 10^6 B)</pre>
+
+<div class="two">
+  <figure>
+    <img src="img/f_board_ddr_wr.jpg" alt="DDR2 board, write pass">
+    <figcaption><b>Figure 1.3</b> — After the full 128 MiB run, SW[8] down:
+    <code>48000001</code> write cycles. <code>LED[0]</code> off (finished),
+    <code>LED[1..3]</code> on (done, PASS, calibrated), <code>LED[4]</code>
+    off (no timeout).</figcaption>
+  </figure>
+  <figure>
+    <img src="img/f_board_ddr_rd.jpg" alt="DDR2 board, read pass">
+    <figcaption><b>Figure 1.4</b> — Same run, SW[8] up:
+    <code>8CF3CF31</code> read cycles. The error count on
+    <code>LED[15:8]</code> stays dark across all 67 108 864 words.</figcaption>
+  </figure>
+</div>
+
+<p><b>Result: PASS.</b> <code>LED[2]</code> on, error count zero
+(<code>LED[15:8]</code> dark), no timeout (<code>LED[4]</code> dark), and every
+CPU RESET re-ran cleanly. The short-range read pass (2<sup>20</sup> words) gave
+<code>0233CF27</code> = 35.24 cycles per word — identical to the full range, so
+the figure is stable across a 64× change in range.</p>
+
+<h4>Writes take exactly 18 cycles, and that is not a coincidence</h4>
+
+<p><code>0x48000001</code> is <b>18 × 2<sup>26</sup> + 1</b>. Every one of the
+67 million writes took exactly eighteen cycles, with one cycle of start-up
+overhead added once. Two things make that possible:</p>
+
+<ul>
+  <li><b>The MIG absorbs writes.</b> With only one access in flight its command
+  and write-data buffers never fill, so <code>app_rdy</code> and
+  <code>app_wdf_rdy</code> stay high. Refresh (every 7.8 µs) and row activation
+  happen <em>behind</em> the buffer, after the wrapper has already been
+  acknowledged. The write time is therefore pure interface overhead and the
+  DRAM is never on the critical path.</li>
+  <li><b>The clocks are locked to each other.</b> 100 MHz and
+  <code>ui_clk</code> both descend from the same MMCM, so each domain crossing
+  takes the same number of cycles every single time. Independent clocks would
+  have produced a non-integer average.</li>
+</ul>
+
+<p>Reads cannot be hidden that way — the data has to come back from the array.
+35.24 is <em>not</em> an integer precisely because some reads collide with a
+refresh or a row change and wait longer.</p>
+
+<p>Both figures were predicted before the board was run. A simulation of the
+same chain against a behavioural MIG model (<code>tb/tb_ddr_chain.v</code>,
+which accepts writes immediately) gave 18.4 cycles per write and, with a fixed
+20-cycle read latency and no refresh modelled, 31.2 per read. The write
+prediction landed within 2 %; the read prediction is low by the amount the
+model omits, which is itself informative.</p>
+
+<h3>1.4 — Measured against theoretical, and the gap</h3>
+
+<figure>
+  <img class="shot" src="img/f_ddr_timing.png" alt="DDR2 design timing summary">
+  <figcaption><b>Figure 1.5</b> — Timing summary of the implemented DDR2
+  design: WNS <b>+0.721 ns</b>, WHS +0.019 ns, WPWS +0.264 ns, <b>0 failing
+  endpoints</b> of 9 728. All user-specified timing constraints are met at
+  100 MHz.</figcaption>
+</figure>
+
+<figure>
+  <img class="shot" src="img/f_ddr_util.png" alt="Utilisation by hierarchy">
+  <figcaption><b>Figure 1.6</b> — Utilisation by hierarchy, which is the
+  "utilisation of the MIG alone" the brief asks for. <code>u_ram</code>
+  (<code>ram2ddr</code> + MIG) uses 2 938 LUTs and 2 795 flip-flops —
+  <b>93.6 % of the design's LUTs</b>. <code>mem_ctrl</code> takes 153 and
+  <code>ddr_if</code> just 35: the memory interface <em>is</em> the design,
+  and the controller and adapter together are under 200 LUTs.</figcaption>
+</figure>
+
+<pre class="plain">theoretical  B = f_mem × 2 (DDR) × w = 300 MHz × 2 × 2 B = 1200 MB/s
+
+write   11.11 MB/s  =  0.93 %  of theoretical   (1 / 108)
+read     5.68 MB/s  =  0.47 %  of theoretical   (1 / 211)</pre>
+
+<div class="q">
+  <div class="qq">Task 1.4 — Explain the gap.</div>
+  <p>Four causes, in order of size:</p>
+  <p><b>1. One word per access, with no overlap.</b> The controller issues one
+  16-bit word and waits for it to be acknowledged before starting the next. A
+  DDR2 BL8 burst carries eight words in four memory clocks (13.3 ns); here each
+  burst carries <em>one</em> useful word with the other seven masked off. Even
+  with a free DRAM, that alone caps efficiency at 1/8.</p>
+  <p><b>2. The four-phase handshake</b> between <code>mem_ctrl</code> and its
+  adapter costs six cycles per access — the same six that Task 2 measures
+  directly on the block RAM, where nothing else is in the way.</p>
+  <p><b>3. Crossing into <code>ui_clk</code> and back.</b> The remaining ~12
+  write cycles are <code>ddr_if</code>'s 4-cycle address-setup gap, two-flop
+  synchronisers in each direction, and the wrapper's own state machine. None of
+  it overlaps with the next access.</p>
+  <p><b>4. Read latency, for reads only.</b> A read must wait for the array:
+  command, CAS latency 5, two data beats back, then the crossing home. That is
+  the extra ~17 cycles on top of a write, and it is the whole reason reads are
+  roughly half the speed of writes.</p>
+  <p><b>The honest summary:</b> 1200 MB/s is what the <em>pins</em> can carry;
+  5.68 MB/s is what this <em>access pattern</em> achieves. The DDR2 data bus is
+  busy for about 13 ns of each 180 ns write — around 7 % of the time — and the
+  rest is the interface waiting on itself. A controller using full bursts and
+  keeping several requests in flight would close most of that gap. That is
+  exactly what the MIG's command queue exists for, and this design deliberately
+  leaves it empty, because the task is to measure the cost of the simple access
+  pattern rather than to hide it.</p>
+</div>
+
+<h3>1.5 — A bug found on the board, and how it was found</h3>
+
+<p>The first bitstream failed intermittently: <code>LED[3]</code> (calibrated)
+and <code>LED[4]</code> (timeout) both lit, with the write counter still
+running. Simulation of the full chain passed, so a debug build was made that,
+on timeout, put the wrapper's state, <code>app_rdy</code>,
+<code>app_wdf_rdy</code> and the stuck address onto the LEDs and the display.
+The next failure read:</p>
+
+<table>
+  <tr><th>Indicator</th><th>Value</th><th>Meaning</th></tr>
+  <tr><td>display</td><td><code>00000000</code></td><td>stuck on the <b>first</b> access</td></tr>
+  <tr><td><code>LED[6:5]</code></td><td class="n">2</td><td>ack never arrived (not stuck high)</td></tr>
+  <tr><td><code>LED[10:8]</code></td><td class="n">0</td><td>wrapper idle — it never started the access</td></tr>
+  <tr><td><code>LED[11]</code>, <code>LED[12]</code></td><td class="n">1, 1</td><td>MIG ready, by the time it was read</td></tr>
+</table>
+
+<p>The decisive clue was that it failed <em>only after CPU RESET</em>, never
+straight after programming. <code>CPU_RESETN</code> also resets
+<code>clk_wiz_0</code>, which stops every clock. The MIG's reset asserts, but
+its <code>init_calib_complete</code> register clears <em>synchronously</em>, so
+it held its old <code>1</code> until <code>ui_clk</code> restarted. The 100 MHz
+domain restarts first, saw that stale "calibrated", and launched the first
+write while the MIG was still re-calibrating — and that write outlasted the
+655 µs timeout. After programming, every register starts at zero, so there is
+no stale value to see.</p>
+
+<p><b>Fix.</b> The sweep now starts only on a <em>fresh</em> calibration:
+<code>calib</code> must be observed low and then high again after reset
+(<code>ddr_ready_fresh</code>, which also drives <code>LED[3]</code>). Every
+reset has passed since.</p>
+
+<div class="note">
+<b>The general lesson, worth carrying into the project:</b> a status flag that
+crosses from a clock domain which can <em>stop</em> is only trustworthy once
+you have seen it change. Synchronising it is not enough — two flops make the
+value safe to sample, but they cannot tell you whether the value is current or
+left over from before the clock died.
+</div>
+
+<!-- ============================ TASK 2 ============================ -->
+<h2 class="sec pb">Task 2 — Block RAM setup <span class="tag">Complete</span></h2>
+
+<p class="lead">A parameterised, preloaded block RAM verified in simulation and
+on the board, swept 32 bits wide × 16 384 words by the same controller, at
+<b>66.7 MB/s</b> with zero mismatches.</p>
+
+<h3>2.1 — The parameterised module</h3>
+
+<pre>module bram #(
+    parameter integer DATA_W    = 16,
+    parameter integer DEPTH     = 4096,
+    parameter         INIT_FILE = ""
+) (
+    input  wire                     clk,
+    input  wire                     w_en,
+    input  wire [$clog2(DEPTH)-1:0] addr,
+    input  wire [DATA_W-1:0]        data_in,
+    output reg  [DATA_W-1:0]        data_out
+);
+    (* ram_style = "block" *) reg [DATA_W-1:0] mem [0:DEPTH-1];
+
+    initial if (INIT_FILE != "") $readmemh(INIT_FILE, mem);
+
+    always @(posedge clk) begin
+        if (w_en) mem[addr] &lt;= data_in;
+        data_out &lt;= mem[addr];          // non-blocking: reads the OLD value
+    end
+endmodule</pre>
+
+<p>Three details that are load-bearing rather than stylistic:</p>
+
+<ul>
+  <li><b>The address width is derived, not declared.</b>
+  <code>$clog2(DEPTH)</code> makes an inconsistent address/depth pair
+  <em>unrepresentable</em>. The tutorial's own BRAM example declares
+  <code>mem [0:4096]</code> with a 10-bit address, so only 1024 of its 4097
+  words are reachable and Vivado silently trims the rest, reporting half a tile
+  for what looks like a 4096-word memory. That class of bug cannot occur here.
+  <code>[0:DEPTH-1]</code> is also exactly DEPTH words, not DEPTH+1.</li>
+  <li><b>The statement order produces read-first.</b> Both assignments are
+  non-blocking, so both right-hand sides are evaluated before either lands and
+  <code>data_out</code> receives the <em>old</em> contents. Vivado confirms this
+  in every synthesis log as <code>4 K × 16(READ_FIRST)</code>. Swapping the two
+  statements, or making the read blocking, infers a different primitive
+  configuration.</li>
+  <li><b>The registered read costs zero flip-flops.</b> Every synthesis run of
+  this module reports <code>0 LUT, 0 reg</code> — the output register is
+  absorbed into the block RAM primitive's own output latch, and
+  <code>ram_style = "block"</code> kept every bit out of distributed LUT
+  RAM.</li>
+</ul>
+
+<h3>2.2 — Self-checking testbench</h3>
+
+<figure>
+  <img class="shot" src="img/f_sim_bram.png" alt="tb_bram console output">
+  <figcaption><b>Figure 2.1</b> — <code>tb_bram</code>, 16 bits × 4096.
+  All four required checks pass: preloaded contents at every one of the 4096
+  addresses, write-then-read, read-first behaviour during a write, and
+  neighbouring addresses undisturbed.</figcaption>
+</figure>
+
+<p>The testbench recomputes the preload rule independently of
+<code>gen_init.py</code> (address 0 → <code>BEEF</code>, address 1 →
+<code>CAFE</code>, otherwise the address itself, masked to
+<code>DATA_W</code>). Duplicating the rule is deliberate: if the generator and
+the testbench ever disagree the result is a FAIL rather than a silent pass.</p>
+
+<h3>2.3 — The board sweep</h3>
+
+<figure>
+  <img class="shot" src="img/f_sim_patterns.png" alt="tb_mem_ctrl_bram console output">
+  <figcaption><b>Figure 2.2</b> — <code>tb_mem_ctrl_bram</code>: the controller
+  driving the block RAM through all six data patterns at DEPTH = 1024.
+  Every pattern passes at <code>wr = rd = 6144</code> cycles — exactly
+  1024 × 6.</figcaption>
+</figure>
+
+<div class="two">
+  <figure>
+    <img src="img/f_board_bram_wr.jpg" alt="Board, write pass">
+    <figcaption><b>Figure 2.3</b> — Board, SW[8] down (write pass).
+    <code>LED[1]</code> done and <code>LED[2]</code> PASS lit,
+    <code>LED[0]</code> busy correctly off, <code>LED[15:8]</code> dark
+    (zero mismatches), display <code>00018000</code>.</figcaption>
+  </figure>
+  <figure>
+    <img src="img/f_board_bram_rd.jpg" alt="Board, read pass">
+    <figcaption><b>Figure 2.4</b> — SW[8] up (read pass): the same
+    <code>00018000</code>. This is the check that proves the read pass actually
+    ran — with SW[4] down the controller would report PASS trivially, because
+    it only compares data it wrote itself.</figcaption>
+  </figure>
+</div>
+
+<p><b>00018000<sub>16</sub> = 98 304 = 16 384 words × 6 cycles.</b> That number
+was produced three independent ways before it was ever read off the display: a
+cycle-accurate Python model of the controller, the adapter and the memory
+(<code>scripts/model_mem_ctrl.py</code>) predicted 6.0 cycles per access;
+ModelSim reproduced it at DEPTH = 1024 as 6144; and the hardware agrees exactly.</p>
+
+<h3>2.4 — Resources, timing, power and bandwidth</h3>
+
+<table>
+  <tr><th>Resource</th><th class="n">Used</th><th class="n">Available</th><th class="n">%</th></tr>
+  <tr><td>Slice LUTs</td><td class="n">183</td><td class="n">63 400</td><td class="n">0.29</td></tr>
+  <tr><td>— LUT as logic</td><td class="n">182</td><td class="n">63 400</td><td class="n">0.29</td></tr>
+  <tr><td>— LUT as memory</td><td class="n">1</td><td class="n">19 000</td><td class="n">&lt;0.01</td></tr>
+  <tr><td>Slice registers</td><td class="n">242</td><td class="n">126 800</td><td class="n">0.19</td></tr>
+  <tr class="hi"><td><b>Block RAM tiles</b></td><td class="n"><b>16</b></td><td class="n">135</td><td class="n"><b>11.85</b></td></tr>
+  <tr><td>— RAMB36E1 / RAMB18E1</td><td class="n">16 / 0</td><td class="n">—</td><td class="n">—</td></tr>
+</table>
+
+<div class="note">
+<b>Task 4.1 showing up inside a real design.</b> 16 384 words × 32 bits is
+524 288 useful bits; sixteen RAMB36 tiles is 16 × 36 864 = 589 824 allocated
+bits, so η = 524 288 / 589 824 = <b>88.9 %</b> — precisely the figure the
+efficiency sweep predicts for any power-of-two width, and for precisely the
+reason it predicts: 32 bits occupy a 36-bit lane and four parity bits are paid
+for but never used. A 36-bit memory would have used <em>the same sixteen
+tiles</em> and wasted nothing. Vivado chose the 1K × 36 aspect ratio, so
+16 384 ÷ 1024 = 16 tiles, all RAMB36.
+</div>
+
+<table>
+  <tr><th>Timing (implemented)</th><th class="n">Value</th><th>Power (vector-less)</th><th class="n">W</th></tr>
+  <tr><td>WNS</td><td class="n"><b>+2.139 ns</b></td><td>Total on-chip</td><td class="n">0.150</td></tr>
+  <tr><td>Failing endpoints</td><td class="n">0 of 923</td><td>Dynamic</td><td class="n">0.052</td></tr>
+  <tr><td>WHS</td><td class="n">+0.051 ns</td><td>Device static</td><td class="n">0.098</td></tr>
+  <tr><td>WPWS</td><td class="n">+4.020 ns</td><td><b>Block RAM</b></td><td class="n"><b>0.032</b></td></tr>
+</table>
+
+<p class="small">The power figure above is a <em>vector-less</em> estimate
+(Confidence: Low) — acceptable for reporting the magnitude and the BRAM share,
+but explicitly <b>not</b> acceptable for Task 3, which compares data patterns.
+A default-toggle estimate cannot distinguish all-zeros from an LFSR because it
+never looks at the data. See §3.</p>
+
+<h4>Bandwidth</h4>
+
+<pre class="plain">65 536 bytes (16 384 words × 4 B)  /  (98 304 cycles × 10 ns)  =  66.7 MB/s</pre>
+
+<p>The block RAM itself can deliver one 32-bit word per cycle, which is
+<b>400 MB/s</b>. The measured figure is one sixth of that, and the gap is the
+handshake rather than the memory: one cycle to register the address and assert
+<code>req</code>, one for <code>ack</code> to rise, one for the controller to
+see it and drop <code>req</code>, two for the return-to-zero phase, one to
+advance the address. The cycle counter reads exactly 6.0 per access, which is
+what makes this an explanation rather than a guess.</p>
+
+<p>Keeping that overhead is deliberate. Both memories pay the same six cycles,
+so the difference between them is genuinely the memory.</p>
+
+<h3>Comparison: DDR2 versus block RAM</h3>
+
+<table>
+  <tr><th></th><th class="n">Block RAM</th><th class="n">DDR2 write</th><th class="n">DDR2 read</th></tr>
+  <tr><td>Word width</td><td class="n">32 bit</td><td class="n">16 bit</td><td class="n">16 bit</td></tr>
+  <tr><td>Cycles per access</td><td class="n">6</td><td class="n">18</td><td class="n">35.24</td></tr>
+  <tr class="hi"><td><b>Measured bandwidth</b></td><td class="n"><b>66.7 MB/s</b></td><td class="n"><b>11.1 MB/s</b></td><td class="n"><b>5.68 MB/s</b></td></tr>
+  <tr><td>Relative to BRAM</td><td class="n">1×</td><td class="n">6.0× slower</td><td class="n">11.7× slower</td></tr>
+  <tr><td>Capacity</td><td class="n">4 860 Kb on-chip</td><td colspan="2" class="n">128 MiB off-chip</td></tr>
+</table>
+
+<p>Same controller, same handshake, same counter. The block RAM pays only the
+six handshake cycles; the DDR2 pays those <em>plus</em> the clock crossing,
+<em>plus</em> the array's own latency on reads. The capacity row is the other
+half of the trade: the block RAM is an order of magnitude faster and four
+orders of magnitude smaller. An accelerator has to live with both facts at
+once, which is what a dataflow is for.</p>
+
+<!-- ============================ TASK 3 ============================ -->
+<h2 class="sec pb">Task 3 — Power versus data <span class="tag">Complete</span></h2>
+
+<p class="lead">Two test designs, one per memory, each looping forever over
+every address with the operation and pattern on the slide switches, so that all
+ten cases of a memory run on <b>one netlist</b>. Implementing ten separate
+designs would have compared placements rather than data patterns.</p>
+
+<h3>How each memory was measured</h3>
+
+<table>
+  <tr><th>Memory</th><th>Design</th><th>Method</th><th>Confidence</th></tr>
+  <tr><td>BRAM, 32-bit × 16 384</td><td><code>bram_power_top</code> (no display)</td>
+      <td>post-implementation functional netlist simulated per case, 200 µs SAIF window, <code>read_saif</code> onto the routed design</td>
+      <td><b>High</b> — 349/349 nets matched (<b>100 %</b>)</td></tr>
+  <tr><td>DDR2, 16-bit × 2<sup>26</sup></td><td><code>ddr_sweep_top</code> from Task 1</td>
+      <td><code>set_switching_activity</code> per pattern on the user data bus and <code>ddr2_dq</code>, rates derived from the measured access timing</td>
+      <td>Medium — see the caveat</td></tr>
+</table>
+
+<p><b>The SAIF comes from the netlist, not from RTL</b>, and that is what buys
+the 100 % match. Lab Assignment 5 annotated an RTL SAIF onto an implemented
+design and matched only <b>13 %</b> of its nets, because synthesis renames,
+merges and retimes almost everything. The brief refuses a vector-less estimate
+outright, so the match rate is the difference between a measurement and a
+guess.</p>
+
+<p><b>The seven-segment display was removed from the BRAM power design.</b> Its
+scanner toggles eight anodes and seven cathodes continuously no matter what the
+memory does; that activity would land in the logic and I/O rows of all ten
+reports and dilute exactly the differences being measured.</p>
+
+<p><b>Every case fills the RAM before measuring.</b> The netlist's block RAM
+powers up as zeros, so the testbench writes the pattern for 260 µs, resets the
+controller — which does not clear the RAM — and only then starts the measured
+mode. Without this, a read-only run would read zeros for every pattern and a
+write run would measure the <em>first</em> pass. That turned out to matter a
+great deal; see Q3.</p>
+
+<div class="note">
+<b>An honest limit on the DDR2 numbers.</b> Only the named data nets carry
+pattern-derived activity; every other net keeps Vivado's default, which is
+identical across all ten cases. So the <em>differences</em> between DDR2 cases
+are genuinely the data, but the <em>absolute</em> dynamic power still carries
+vector-less defaults for the MIG's internals. A SAIF-based DDR2 run would need
+the MIG taken through calibration in a gate-level simulation, which was not
+attempted. The BRAM figures carry no such caveat.
+</div>
+
+<h3>1 — Results</h3>
+
+<h4>Block RAM — total/static/dynamic in W, breakdown in mW</h4>
+<table>
+  <tr><th>Op</th><th>Pattern</th><th class="n">Total</th><th class="n">Static</th><th class="n">Dynamic</th><th class="n">Dyn. (fine)</th><th class="n">Clocks</th><th class="n">Sig+logic</th><th class="n">BRAM</th><th class="n">I/O</th></tr>
+  <tr><td>write</td><td>all 0s</td><td class="n">0.104</td><td class="n">0.085</td><td class="n">0.020</td><td class="n"><b>18.676</b></td><td class="n">2.045</td><td class="n">0.407</td><td class="n">16.224</td><td class="n">0</td></tr>
+  <tr><td>write</td><td>all 1s</td><td class="n">0.104</td><td class="n">0.085</td><td class="n">0.020</td><td class="n"><b>18.676</b></td><td class="n">2.045</td><td class="n">0.407</td><td class="n">16.224</td><td class="n">0</td></tr>
+  <tr><td>write</td><td>0s/1s alt.</td><td class="n">0.105</td><td class="n">0.085</td><td class="n">0.020</td><td class="n"><b>19.173</b></td><td class="n">2.045</td><td class="n">0.527</td><td class="n">16.601</td><td class="n">0</td></tr>
+  <tr><td>write</td><td>5555/AAAA</td><td class="n">0.105</td><td class="n">0.085</td><td class="n">0.020</td><td class="n"><b>19.173</b></td><td class="n">2.045</td><td class="n">0.527</td><td class="n">16.601</td><td class="n">0</td></tr>
+  <tr><td>write</td><td>LFSR</td><td class="n">0.105</td><td class="n">0.085</td><td class="n">0.020</td><td class="n"><b>18.930</b></td><td class="n">2.045</td><td class="n">0.474</td><td class="n">16.411</td><td class="n">0</td></tr>
+  <tr><td>read</td><td>all 0s</td><td class="n">0.103</td><td class="n">0.085</td><td class="n">0.019</td><td class="n"><b>18.210</b></td><td class="n">1.977</td><td class="n">0.378</td><td class="n">15.855</td><td class="n">0</td></tr>
+  <tr><td>read</td><td>all 1s</td><td class="n">0.103</td><td class="n">0.085</td><td class="n">0.019</td><td class="n"><b>18.210</b></td><td class="n">1.977</td><td class="n">0.378</td><td class="n">15.855</td><td class="n">0</td></tr>
+  <tr><td>read</td><td>0s/1s alt.</td><td class="n">0.104</td><td class="n">0.085</td><td class="n">0.019</td><td class="n"><b>18.502</b></td><td class="n">1.977</td><td class="n">0.486</td><td class="n">16.039</td><td class="n">0</td></tr>
+  <tr><td>read</td><td>5555/AAAA</td><td class="n">0.104</td><td class="n">0.085</td><td class="n">0.019</td><td class="n"><b>18.502</b></td><td class="n">1.977</td><td class="n">0.486</td><td class="n">16.039</td><td class="n">0</td></tr>
+  <tr><td>read</td><td>LFSR</td><td class="n">0.104</td><td class="n">0.085</td><td class="n">0.019</td><td class="n"><b>18.362</b></td><td class="n">1.977</td><td class="n">0.439</td><td class="n">15.946</td><td class="n">0</td></tr>
+</table>
+
+<p class="small">The design has no MMCM or PLL, and its I/O (LEDs and
+switches) do not toggle. <code>report_power</code>'s summary rounds to 1 mW
+while the BRAM pattern effect is a few hundred µW, so the fine columns are
+taken from the same runs' <code>.xpe</code> export, which carries 1 µW
+resolution.</p>
+
+<h4>DDR2 — total/static/dynamic in W, breakdown in mW</h4>
+<table>
+  <tr><th>Op</th><th>Pattern</th><th class="n">Total</th><th class="n">Static</th><th class="n">Dynamic</th><th class="n">Dyn. (fine)</th><th class="n">Clocks</th><th class="n">Signals</th><th class="n">Logic</th><th class="n">I/O</th><th class="n">MMCM</th><th class="n">PLL</th><th class="n">PHASER</th></tr>
+  <tr><td>write</td><td>all 0s</td><td class="n">1.165</td><td class="n">0.108</td><td class="n">1.057</td><td class="n">1048.6</td><td class="n">27</td><td class="n">8</td><td class="n">7</td><td class="n"><b>583</b></td><td class="n">215</td><td class="n">111</td><td class="n">106</td></tr>
+  <tr><td>write</td><td>all 1s</td><td class="n">1.165</td><td class="n">0.108</td><td class="n">1.057</td><td class="n">1048.6</td><td class="n">27</td><td class="n">8</td><td class="n">7</td><td class="n"><b>583</b></td><td class="n">215</td><td class="n">111</td><td class="n">106</td></tr>
+  <tr><td>write</td><td>0s/1s alt.</td><td class="n">1.167</td><td class="n">0.108</td><td class="n">1.059</td><td class="n">1050.7</td><td class="n">27</td><td class="n">8</td><td class="n">7</td><td class="n"><b>585</b></td><td class="n">215</td><td class="n">111</td><td class="n">106</td></tr>
+  <tr><td>write</td><td>5555/AAAA</td><td class="n">1.167</td><td class="n">0.108</td><td class="n">1.059</td><td class="n">1050.7</td><td class="n">27</td><td class="n">8</td><td class="n">7</td><td class="n"><b>585</b></td><td class="n">215</td><td class="n">111</td><td class="n">106</td></tr>
+  <tr><td>write</td><td>LFSR</td><td class="n">1.166</td><td class="n">0.108</td><td class="n">1.058</td><td class="n">1049.6</td><td class="n">27</td><td class="n">8</td><td class="n">7</td><td class="n"><b>584</b></td><td class="n">215</td><td class="n">111</td><td class="n">106</td></tr>
+  <tr><td>read</td><td>all 0s</td><td class="n">1.185</td><td class="n">0.108</td><td class="n">1.077</td><td class="n">1068.6</td><td class="n">27</td><td class="n">8</td><td class="n">7</td><td class="n"><b>603</b></td><td class="n">215</td><td class="n">111</td><td class="n">106</td></tr>
+  <tr><td>read</td><td>all 1s</td><td class="n">1.185</td><td class="n">0.108</td><td class="n">1.077</td><td class="n">1068.6</td><td class="n">27</td><td class="n">8</td><td class="n">7</td><td class="n"><b>603</b></td><td class="n">215</td><td class="n">111</td><td class="n">106</td></tr>
+  <tr><td>read</td><td>0s/1s alt.</td><td class="n">1.194</td><td class="n">0.108</td><td class="n">1.086</td><td class="n">1077.1</td><td class="n">27</td><td class="n">9</td><td class="n">7</td><td class="n"><b>611</b></td><td class="n">215</td><td class="n">111</td><td class="n">106</td></tr>
+  <tr><td>read</td><td>5555/AAAA</td><td class="n">1.194</td><td class="n">0.108</td><td class="n">1.086</td><td class="n">1077.1</td><td class="n">27</td><td class="n">9</td><td class="n">7</td><td class="n"><b>611</b></td><td class="n">215</td><td class="n">111</td><td class="n">106</td></tr>
+  <tr><td>read</td><td>LFSR</td><td class="n">1.190</td><td class="n">0.108</td><td class="n">1.082</td><td class="n">1073.0</td><td class="n">27</td><td class="n">9</td><td class="n">7</td><td class="n"><b>607</b></td><td class="n">215</td><td class="n">111</td><td class="n">106</td></tr>
+</table>
+
+<p class="small">The DDR2 design has no block RAM. "MMCM" covers two:
+<code>clk_wiz_0</code> and the MIG's own.</p>
+
+<h3>2 — Plots</h3>
+
+<figure>
+  <img src="img/f_pwr_pattern.png" alt="Dynamic power versus data pattern">
+  <figcaption><b>Figure 3.1</b> — Dynamic on-chip power against data pattern.
+  Note the y-axes do not start at zero: the whole pattern effect is 0.5 mW out
+  of 19 mW on BRAM and 8.5 mW out of 1077 mW on DDR2.</figcaption>
+</figure>
+
+<figure>
+  <img src="img/f_pwr_toggle.png" alt="Dynamic power versus toggle rate">
+  <figcaption><b>Figure 3.2</b> — Dynamic power against the toggle rate of the
+  data nets (write-only, static probability 0.5).</figcaption>
+</figure>
+
+<table>
+  <tr><th>Toggle rate</th><th class="n">0 %</th><th class="n">25 %</th><th class="n">50 %</th><th class="n">100 %</th><th class="n">Slope</th></tr>
+  <tr><td>BRAM dynamic (mW)</td><td class="n">18.83</td><td class="n">19.13</td><td class="n">19.43</td><td class="n">20.01</td><td class="n"><b>+1.2 mW</b></td></tr>
+  <tr><td>DDR2 dynamic (mW)</td><td class="n">1048.6</td><td class="n">1075.8</td><td class="n">1103.0</td><td class="n">1158.5</td><td class="n"><b>+110 mW</b></td></tr>
+</table>
+
+<p>Both are straight lines, which is what <em>P</em> = α·C·V²·<em>f</em>
+predicts when only α changes — and the slope <em>is</em> the capacitance being
+switched. DDR2's is about <b>90× larger</b>, because the data leaves the chip:
+each <code>ddr2_dq</code> pin drives a package, a PCB trace and the DRAM's
+input, against a few millimetres of on-die wire inside the block RAM.</p>
+
+<p class="small">This controller cannot reach the upper end of either axis — it
+changes data at most once per access, which is 16.7 % of the clock on BRAM and
+1.9 % of the DQ clock on DDR2 writes. The sweep measures sensitivity, not an
+operating point.</p>
+
+<h3>3–6 — The questions</h3>
+
+<div class="q">
+  <div class="qq">Q3. Does writing all zeros cost a different amount than writing all ones?</div>
+  <p><b>No — in both memories, in the steady state.</b> BRAM: 18.676 mW for
+  both, identical to the microwatt. DDR2: 1048.6 mW for both.</p>
+  <p><b>Inside the block RAM</b>, a write drives the cell through a
+  <em>complementary</em> bit-line pair: one line of the pair is pulled down
+  whether the bit is a 0 or a 1, so storing either costs the same charge.
+  <b>On the DDR2 pins</b>, DQ lines are terminated to V<sub>TT</sub> =
+  V<sub>DDQ</sub>/2 — a line held high pushes current <em>into</em> the
+  terminator and a line held low pulls the same current <em>out</em>, equal in
+  magnitude. Vivado's SSTL18 model agrees: moving the static probability from 0
+  to 1 changes the result by <b>6 µW</b>.</p>
+  <p><b>But the first pass is different, and this is the interesting part.</b>
+  Measured before the fill-first step was added, over a RAM that powers up as
+  zeros:</p>
+  <table style="margin-top:2mm">
+    <tr><th>Write, first pass</th><th class="n">all 0s</th><th class="n">all 1s</th></tr>
+    <tr><td>dynamic (fine)</td><td class="n">18.674 mW</td><td class="n"><b>19.145 mW</b> (+2.5 %)</td></tr>
+    <tr><td>read-first output toggles in the window</td><td class="n">0</td><td class="n">213 344</td></tr>
+  </table>
+  <p>Writing ones over zeros flips every cell, and because the BRAM is
+  read-first the output port shows each cell's old value and then its new one —
+  32 bits × 2 transitions per word, which accounts for the entire difference.
+  Writing zeros over zeros flips nothing. <b>So zeros and ones are not
+  inherently different; overwriting a value with a different one costs extra,
+  and overwriting it with the same value does not.</b> This is the
+  "switching costs energy" rule exactly, and it would have been very easy to
+  measure the first pass and conclude, wrongly, that ones are expensive.</p>
+</div>
+
+<div class="q">
+  <div class="qq">Q4. Which component of the breakdown changes most with the data, and is it different for DDR2 and BRAM?</div>
+  <p><b>Yes, it differs — and the two answers are the on-die/off-die
+  distinction in miniature.</b></p>
+  <table style="margin-top:2mm">
+    <tr><th></th><th>BRAM (write, 0s → alt.)</th><th>DDR2 (read, 0s → alt.)</th></tr>
+    <tr><td>change in dynamic</td><td class="n">+0.497 mW (+2.7 %)</td><td class="n">+8.5 mW (+0.8 %)</td></tr>
+    <tr class="hi"><td>largest mover</td><td><b>Block RAM: +0.377 mW</b> (76 %)</td><td><b>I/O: +8 mW</b> (94 %)</td></tr>
+    <tr><td>next</td><td>signals + logic: +0.120 mW</td><td>signals: +0.5 mW</td></tr>
+    <tr><td>unchanged</td><td>clocks</td><td>clocks, MMCM, PLL, PHASER, logic</td></tr>
+  </table>
+  <p>For BRAM the data never leaves the die, so the only data-carrying
+  capacitances are the RAM's own input pins, its internal bit-lines and the
+  short routes to them. For DDR2 the largest capacitance the data ever sees is
+  the external pin, pad and trace at 1.8 V SSTL, and internal signals barely
+  move.</p>
+  <p>In relative terms <em>both</em> memories are dominated by things that do
+  not depend on data at all. About 1 W of the DDR2 path is clocks, two MMCMs, a
+  PLL, the PHASERs and the standing current of 89 SSTL I/Os — the data adds
+  under 1 %.</p>
+</div>
+
+<div class="q">
+  <div class="qq">Q5. Which is more expensive in each memory, reading or writing?</div>
+  <table style="margin-top:2mm">
+    <tr><th></th><th class="n">Write</th><th class="n">Read</th><th>More expensive</th></tr>
+    <tr><td>BRAM (LFSR)</td><td class="n">18.93 mW</td><td class="n">18.36 mW</td><td><b>writing</b>, by 0.57 mW (3 %)</td></tr>
+    <tr><td>DDR2, FPGA side (LFSR)</td><td class="n">1049.6 mW</td><td class="n">1073.0 mW</td><td><b>reading</b>, by 23.4 mW (2.2 %)</td></tr>
+  </table>
+  <p><b>They disagree, and the reason is where the termination lives.</b> On
+  BRAM a write drives both bit-lines of every written column hard and toggles
+  the controller's write-data registers; a read only precharges and senses.</p>
+  <p>On DDR2 the +20 mW appears in the I/O row for <em>every</em> pattern,
+  zeros included, so it is not about data at all. On a read the FPGA
+  <em>receives</em>, so its on-die input termination switches on and burns DC
+  current through 16 DQ terminators plus DQS; on a write the termination is the
+  DRAM's own ODT, and that power is spent inside the DRAM where Vivado cannot
+  see it. <b>Each device pays for terminating the data it receives.</b> A read
+  also moves eight words across the pins per access against one changing word
+  on a write, which is why reads are the more pattern-sensitive direction
+  (+8.5 mW against +2 mW).</p>
+  <p>Per word the gap is larger again: a read takes 35.24 cycles against 18 for
+  a write, so reading DDR2 is about <b>2× worse per bit</b> — see Q6.</p>
+</div>
+
+<div class="q">
+  <div class="qq">Q6. Energy per bit, and what it means for accelerator dataflows.</div>
+  <p><em>E</em><sub>bit</sub> = <em>P</em><sub>dyn</sub> / BW, using the LFSR
+  pattern and the bandwidths measured in Tasks 1 and 2.</p>
+  <table style="margin-top:2mm">
+    <tr><th></th><th class="n">P<sub>dyn</sub></th><th class="n">BW measured</th><th class="n">E<sub>bit</sub></th></tr>
+    <tr class="hi"><td>BRAM write</td><td class="n">18.93 mW</td><td class="n">533.3 Mbit/s</td><td class="n"><b>35.5 pJ/bit</b></td></tr>
+    <tr class="hi"><td>BRAM read</td><td class="n">18.36 mW</td><td class="n">533.3 Mbit/s</td><td class="n"><b>34.4 pJ/bit</b></td></tr>
+    <tr><td>DDR2 write (FPGA only)</td><td class="n">1049.6 mW</td><td class="n">88.9 Mbit/s</td><td class="n"><b>11.8 nJ/bit</b></td></tr>
+    <tr><td>DDR2 read (FPGA only)</td><td class="n">1073.0 mW</td><td class="n">45.4 Mbit/s</td><td class="n"><b>23.6 nJ/bit</b></td></tr>
+    <tr><td>DDR2 write, + DRAM chip</td><td class="n">1133 mW</td><td class="n">88.9 Mbit/s</td><td class="n">12.7 nJ/bit</td></tr>
+    <tr><td>DDR2 read, + DRAM chip</td><td class="n">1127 mW</td><td class="n">45.4 Mbit/s</td><td class="n">24.8 nJ/bit</td></tr>
+  </table>
+  <p><b>DDR2 / BRAM = 333× for writes and 687× for reads</b> (FPGA side).</p>
+  <p>The MAC lab's normalized energy table puts one DRAM access at roughly
+  200× a MAC and an on-chip global buffer at roughly 6×, a ratio of about 33×.
+  The gap measured here is <b>10–20× larger</b>, for two reasons that are
+  exactly what this lab set out to measure:</p>
+  <p><b>1. Fixed overhead divided by a starved bandwidth.</b> About 1 W of the
+  DDR2 path is clocking and PHY that runs whether or not data moves. Spread
+  over 89 Mbit/s that is enormous per bit; at the theoretical 1200 MB/s the
+  same power would be ≈110 pJ/bit. Task 1 showed the bandwidth gap is the
+  controller — one word per handshake — not the DRAM.</p>
+  <p><b>2. The off-chip pins.</b> Even the <em>incremental</em> cost of DDR2
+  data is ≈90× BRAM's per unit of activity (Figure 3.2), because data that
+  leaves the die drives package and board capacitance and terminated lines.</p>
+  <p><b>What it means for dataflows.</b> Every bit fetched from DDR2 costs
+  hundreds of on-chip accesses, so a dataflow must maximise reuse per DRAM
+  fetch — which is the case for Eyeriss's row-stationary dataflow and for the
+  PE scratchpads built in Lab 5: bring a weight or input row on chip once, then
+  reuse it from BRAM and registers as often as possible. The second lesson is
+  specific to this lab: <b>DDR2's cost per bit falls as bandwidth rises</b>,
+  because most of its power is fixed. So when DRAM must be used it should be
+  used in long bursts with requests kept in flight, not word by word as this
+  controller does. Both levers matter — fewer DRAM bits through reuse, and
+  cheaper DRAM bits through bandwidth.</p>
+</div>
+
+<h3>Bonus — DDR2 chip power by Micron TN-47-04</h3>
+
+<p>The DRAM's own supply is invisible to Vivado, so it was estimated from the
+datasheet currents weighted by what the controller actually does, derated from
+the datasheet test point (1.9 V, 400 MHz) to the board (1.8 V, 300 MHz) by
+(1.8/1.9)² on every term and ×300/400 on the background and burst terms. The
+die revision of the fitted chip is unknown, so two current sets bracket it.</p>
+
+<table>
+  <tr><th>DRAM core power (mW)</th><th class="n">Background</th><th class="n">Activate</th><th class="n">Bursts</th><th class="n">Refresh</th><th class="n">Total</th></tr>
+  <tr><td>die H, write</td><td class="n">44.8</td><td class="n">0.6</td><td class="n">11.8</td><td class="n">3.2</td><td class="n"><b>60.4</b></td></tr>
+  <tr><td>die H, read</td><td class="n">44.8</td><td class="n">0.6</td><td class="n">5.6</td><td class="n">3.2</td><td class="n"><b>54.1</b></td></tr>
+  <tr><td>Rev. T, write</td><td class="n">108.7</td><td class="n">0.8</td><td class="n">21.8</td><td class="n">5.4</td><td class="n"><b>136.7</b></td></tr>
+  <tr><td>Rev. T, read</td><td class="n">108.7</td><td class="n">0.8</td><td class="n">11.4</td><td class="n">5.4</td><td class="n"><b>126.3</b></td></tr>
+</table>
+
+<p>Termination on the 18 data-bus pins (16 DQ + 2 DM) at ODT 75 Ω with an
+≈18 Ω driver is about 17 mW per pin while a burst is on, identical for a 0 or a
+1: <b>23 mW on writes</b>, dissipated in the DRAM's ODT, and <b>12 mW on
+reads</b>, in the FPGA's termination and therefore already inside Vivado's I/O
+row.</p>
+
+<div class="note">
+<b>Does the DRAM side agree with the FPGA side? Yes, on all three counts.</b>
+<br>— <b>Zeros vs ones:</b> no difference on either side. The IDD currents are
+specified with a fixed mixed pattern and carry no data-value term, and the
+termination argument makes 0 and 1 dissipate equally.
+<br>— <b>Switching is what costs:</b> true on both sides, but the DRAM's
+data-dependent part is small — the burst term is 6–12 mW, and most of the
+chip's 55–140 mW is background standby, because this controller keeps the bus
+busy less than 8 % of the time. The FPGA side tells the same story at a larger
+scale.
+<br>— <b>Read vs write:</b> the two sides <em>disagree</em>, and the
+termination explains why. The DRAM pays more for writes (IDD4W burst plus its
+own ODT); the FPGA pays more for reads (its own input termination). Each
+device pays for terminating what it receives.
+<br><br>
+The total system cost is still dominated by the FPGA's fixed DDR2 PHY power —
+about 1.05 W against 0.06–0.14 W for the chip.
+</div>
+
+<!-- ============================ TASK 4.1 ============================ -->
+<h2 class="sec pb">Task 4.1 — Maximum block RAM <span class="tag">Complete</span></h2>
+
+<h3>4.1.3 — Storage efficiency</h3>
+
+<p class="lead">Ten out-of-context synthesis runs of <code>bram.v</code>, five
+widths at two depths, with primitive counts read from the netlist. <b>All ten
+points were predicted from the primitive aspect-ratio table before the sweep
+was run, and all ten matched.</b></p>
+
+<table>
+  <tr><th class="n">DATA_W</th><th class="n">Depth</th><th class="n">Useful bits</th><th>Primitives</th><th class="n">Allocated bits</th><th class="n">η</th></tr>
+  <tr><td class="n">8</td><td class="n">1024</td><td class="n">8 192</td><td>1 × RAMB18</td><td class="n">18 432</td><td class="n"><b>44.4 %</b></td></tr>
+  <tr><td class="n">16</td><td class="n">1024</td><td class="n">16 384</td><td>1 × RAMB18</td><td class="n">18 432</td><td class="n">88.9 %</td></tr>
+  <tr class="hi"><td class="n">18</td><td class="n">1024</td><td class="n">18 432</td><td>1 × RAMB18</td><td class="n">18 432</td><td class="n"><b>100 %</b></td></tr>
+  <tr><td class="n">32</td><td class="n">1024</td><td class="n">32 768</td><td>1 × RAMB36</td><td class="n">36 864</td><td class="n">88.9 %</td></tr>
+  <tr class="hi"><td class="n">36</td><td class="n">1024</td><td class="n">36 864</td><td>1 × RAMB36</td><td class="n">36 864</td><td class="n"><b>100 %</b></td></tr>
+  <tr><td class="n">8</td><td class="n">4096</td><td class="n">32 768</td><td>1 × RAMB36</td><td class="n">36 864</td><td class="n">88.9 %</td></tr>
+  <tr><td class="n">16</td><td class="n">4096</td><td class="n">65 536</td><td>2 × RAMB36</td><td class="n">73 728</td><td class="n">88.9 %</td></tr>
+  <tr class="hi"><td class="n">18</td><td class="n">4096</td><td class="n">73 728</td><td>2 × RAMB36</td><td class="n">73 728</td><td class="n"><b>100 %</b></td></tr>
+  <tr><td class="n">32</td><td class="n">4096</td><td class="n">131 072</td><td>4 × RAMB36</td><td class="n">147 456</td><td class="n">88.9 %</td></tr>
+  <tr class="hi"><td class="n">36</td><td class="n">4096</td><td class="n">147 456</td><td>4 × RAMB36</td><td class="n">147 456</td><td class="n"><b>100 %</b></td></tr>
+</table>
+
+<figure>
+  <img src="img/f_eta.png" alt="Storage efficiency versus data width">
+  <figcaption><b>Figure 4.1</b> — Storage efficiency η against data width at two
+  depths. Dotted lines mark η = 100 % and η = 16/18 = 88.9 %. Green bars are the
+  widths that waste nothing; hatching distinguishes the depths.</figcaption>
+</figure>
+
+<div class="q">
+  <div class="qq">Task 4.1.3 — Explain why some widths reach a higher η than others.</div>
+  <p>Because <b>the Artix-7 block RAM primitive is 18 kbit, not 16 kbit</b>.
+  A RAMB18E1 holds 18 432 bits and a RAMB36E1 holds 36 864. Those two extra bits
+  in every eighteen exist because the primitive was designed with <b>parity</b>
+  in mind — one spare bit per byte. Instantiate a 16-bit memory and the hardware
+  still allocates 18 bits per word; the two parity bits sit unused and are paid
+  for regardless.</p>
+  <p>So the arithmetic is forced: for any power-of-two width,
+  η = 16/18 = <b>88.9 %</b>, with no way to recover the missing 11.1 %. Widths
+  that are multiples of nine — 18 and 36 — divide the primitive exactly and
+  reach <b>100 %</b>. <em>η is never between those two values</em>, at any
+  depth; the only question is whether the width divides 18 evenly.</p>
+  <p><b>The worst case is narrow and shallow, not large.</b> 8 bits × 1024 words
+  reaches only 44.4 %, because at a depth of 1024 the narrowest shape RAMB18
+  offers is 1K × 18, so ten of the eighteen bit-lanes go unused. Make the same
+  memory four times deeper and η <em>rises</em> to 88.9 %, since the 4K × 9 mode
+  becomes available and only one lane in nine is wasted. <b>Deeper is more
+  efficient</b> — the opposite of what intuition suggests.</p>
+</div>
+
+<div class="note">
+<b>What this means for the accelerator, not just for the lab.</b> The XC7A100T
+has 135 RAMB36 equivalents, about 4 860 kbit, and on a CNN or SNN accelerator
+that is the resource that runs out first — well before the LUTs or the DSPs.
+For 8-bit quantised weights or activations, storing one value per word is the
+44 % case. Packing four 8-bit values into a 36-bit word reaches 100 % and more
+than doubles what fits on chip. Given that DDR2 measured an order of magnitude
+slower than block RAM through the identical controller (§1.4), that packing
+decision is often the difference between a working set that stays on chip and
+one that does not.
+</div>
+
+<h3>Two things the synthesis logs confirm</h3>
+
+<p><b>Read-first is real, not merely intended.</b> Every run reports the
+inferred mode explicitly — <code>4 K × 16(READ_FIRST)</code> — which is Vivado
+stating that placing <code>data_out &lt;= mem[addr]</code> <em>after</em> the
+write in the same non-blocking block produced a READ_FIRST block RAM.</p>
+
+<p><b>Vivado offered an optimisation that was declined, for a specific
+reason.</b> Every run emits
+<code>INFO: [Synth 8-7052] … no optional output register could be merged</code>.
+That is <code>DOREG</code>, a <em>second</em> register on the block RAM output:
+enabling it would shorten the clock-to-out path and raise the achievable
+frequency, at the cost of making reads take <b>two</b> cycles instead of one.
+It was declined because <code>bram_if</code> derives its acknowledge as
+<code>ack &lt;= req</code>, a one-cycle delay matched to a one-cycle memory; a
+two-cycle read would need a two-deep acknowledge, and the entire point of the
+shared controller is that it assumes no latency. The trade remains available if
+timing were ever tight — but at 100 MHz with 2.139 ns of slack there is no need
+to spend a cycle of latency buying frequency that is not short.</p>
+
+<h3>4.1.1 / 4.1.2 — The largest initialised block RAM</h3>
+
+<p><b>Twenty-six points, every one taken through synthesis, placement and
+routing</b> out of context at 100 MHz, each with a real <code>$readmemh</code>
+init file. Pass 1 covered fifteen points; pass 2 added eleven after pass 1
+showed the model behind the second depth was wrong — which turned out to be
+the most valuable thing the sweep produced.</p>
+
+<table>
+  <tr><th class="n">DATA_W</th><th class="n">Max depth</th><th class="n">Useful bits</th><th class="n">RAMB36</th><th class="n">BRAM %</th><th class="n">LUT</th><th class="n">WNS (ns)</th><th class="n">η</th><th class="n">Next depth tried</th></tr>
+  <tr><td class="n">8</td><td class="n"><b>524 288</b></td><td class="n">4 194 304</td><td class="n">128</td><td class="n">94.8</td><td class="n">144</td><td class="n">+2.527</td><td class="n">88.9 %</td><td class="n">540 672 → 136 ✗</td></tr>
+  <tr><td class="n">16</td><td class="n"><b>262 144</b></td><td class="n">4 194 304</td><td class="n">128</td><td class="n">94.8</td><td class="n">144</td><td class="n">+1.699</td><td class="n">88.9 %</td><td class="n">270 336 → 144 ✗</td></tr>
+  <tr><td class="n">18</td><td class="n"><b>229 376</b></td><td class="n">4 128 768</td><td class="n">126</td><td class="n">93.3</td><td class="n">149</td><td class="n">+3.298</td><td class="n">88.9 %</td><td class="n">245 760 → 144 ✗</td></tr>
+  <tr><td class="n">32</td><td class="n"><b>131 072</b></td><td class="n">4 194 304</td><td class="n">128</td><td class="n">94.8</td><td class="n">152</td><td class="n">+1.444</td><td class="n">88.9 %</td><td class="n">135 168 → 160 ✗</td></tr>
+  <tr class="bad"><td class="n">36</td><td class="n"><b>98 304</b></td><td class="n">3 538 944</td><td class="n">108</td><td class="n">80.0</td><td class="n">117</td><td class="n">+1.160</td><td class="n">88.9 %</td><td class="n">114 688 → 144 ✗</td></tr>
+</table>
+
+<p>All five maxima meet 100 MHz, use no RAMB18 and leak nothing into LUT RAM —
+the handful of LUTs are the output multiplexers selecting between cascaded
+tiles.</p>
+
+<h3>The rule the sweep found — and it overturns part of §4.1.3</h3>
+
+<p>The sweep was planned on the assumption that Vivado would use the widest
+aspect ratio, so a 36-bit memory would use 1K × 36 tiles and reach
+135 × 1024 = 138 240 words. <b>It does not.</b> All twenty-six points, passing
+and failing alike, obey one formula exactly:</p>
+
+<pre class="plain">RAMB36 tiles  =  DATA_W × ceil( DEPTH / 32 768 )</pre>
+
+<p>For a deep memory Vivado builds <em>each bit as its own column</em> of
+RAMB36 tiles in <b>32K × 1</b> mode, cascaded in depth. A remainder smaller
+than 32K words still costs a whole extra tile <em>per bit</em>. That is why
+every "exactly 135 tiles" point failed: 8 × 552 960 needed 136, 18 × 262 144
+needed 144 rather than the 128 the 2K × 18 model predicts, and 36 × 138 240
+needed 180.</p>
+
+<div class="note">
+<b>This changes the §4.1.3 story, and the two results have to be read
+together.</b> A 32K × 1 tile stores 32 768 useful bits in a 36 864-bit
+primitive and <em>cannot touch the parity bits at all</em>. So
+η = 32768/36864 = <b>88.9 % for every width</b> once the memory is deep — the
+100 % that 18 and 36 bits achieve at depth 1 K and 4 K <b>disappears</b>.
+<br><br>
+Worse, <b>36 bits is the worst width for a deep RAM</b>: 36 divides 135 badly,
+so it stops at 108 tiles (80 % of the device) and holds the fewest bits of any
+width tested. The width that is optimal when shallow is pessimal when deep.
+<br><br>
+So §4.1.3's conclusion is not wrong, but it is <em>bounded</em>: the parity-bit
+advantage of 18- and 36-bit words exists only while the memory is shallow
+enough to stay in the wide aspect ratios.
+</div>
+
+<p>Two consequences follow. <b>The usable depth step is 32 768 words</b>, so
+the largest depth is 32 768 × floor(135 / DATA_W). And <b>the largest
+initialisable memory is about 4.19 Mbit</b> — 128 tiles of 32 768 useful bits,
+or 86 % of the device's 4 860 kbit. The missing 14 % is parity that 32K × 1
+cannot reach, plus the few tiles left over because 135 is not a multiple of the
+width.</p>
+
+<p class="small">Getting closer to 135 tiles would need a different
+decomposition — hand-instantiating 1K × 36 or 2K × 18 blocks behind an explicit
+address decoder. That was not attempted; this table is what Vivado does with
+the inferred RAM as written.</p>
+
+<h3>4.1.4 — What Vivado does when the memory no longer fits</h3>
+
+<div class="q">
+  <div class="qq">Task 4.1.4 — Error, LUT RAM, or something else? Show the message.</div>
+  <p><b>It stops with a hard error, and it does not fall back to LUT RAM</b> —
+  not one failing point produced a single <code>RAMD</code> or
+  <code>RAMS</code> cell. The failure arrives in two stages. For
+  8 bits × 552 960 words:</p>
+  <pre>CRITICAL WARNING: [Synth 8-7048] Resources of type BRAM have been
+overutilized even after performing resource management.
+Used = 272, Available = 270.
+
+ERROR: [DRC UTLZ-1] Resource utilization: RAMB36E1 over-utilized in Top
+Level Design (This design requires more RAMB36E1 cells than are available
+in the target device. This design requires 136 of such cell types but only
+135 compatible sites are available in the target device. ... If so, please
+consider targeting a larger device.)
+ERROR: [Vivado_Tcl 4-23] Error(s) found during DRC. Placer not run.</pre>
+  <p><b>Synthesis completes and only warns.</b> It counts in RAMB18 units
+  (272 against 270), so it already knows the design does not fit — yet it
+  writes a netlist anyway. <b>The placer is what refuses:</b> the
+  pre-placement DRC <code>UTLZ-1</code> checks the RAMB36 count against the
+  135 available sites and <code>place_design</code> never starts.</p>
+  <p>The practical lesson is that <b>this limit is invisible if you only run
+  synthesis</b> — it appears as a warning there and as an error only at
+  placement. That is why every one of the twenty-six points in this sweep was
+  taken all the way through implementation, and why
+  <code>sweep_bram_depth.tcl</code> keeps each failure message verbatim in
+  <code>reports/fail_depth_messages.txt</code> rather than only recording that
+  the point failed.</p>
+</div>
+
+<!-- ============================ TASK 4.2 ============================ -->
+<h2 class="sec pb">Task 4.2 — Maximum number of PEs <span class="tag">Complete</span></h2>
+
+<p class="lead">The Lab 5 row-stationary PE replicated in a generate loop and
+swept to the device limit, twice: once with the multiply in a DSP48E1 and once
+forced into LUTs. <b>96 PEs fit; slices are the limiting resource; a DSP48E1 is
+worth about 319 slice LUTs.</b></p>
+
+<h3>4.2.1 — Making sure synthesis cannot cheat</h3>
+
+<p>The one hard requirement of <code>pe_array</code> is that synthesis must not
+be able to delete a single PE. Three separate mechanisms would otherwise do
+exactly that: <b>resource sharing</b> merges identical instances driven by
+identical inputs; <b>dead-code elimination</b> removes PEs whose outputs reach
+no top-level port; and <b>constant propagation</b> folds away PEs fed by
+constants. All three are closed — every PE has its own LFSR seeded from the
+generate index, every PE's <code>psum_out</code>, <code>psum_k</code>,
+<code>psum_valid</code>, <code>busy</code> and <code>done</code> feed an XOR
+reduction that drives the LEDs, and the LFSRs are free-running.</p>
+
+<p><b>The evidence that it worked</b> is the linearity of the result:
+585 → 1 156 → 2 244 → 4 462 → 8 914 → 18 015 → 36 104 → 72 297 slice LUTs as
+N_PE doubles, every step within 2 % of exactly 2×, giving a flat slope of
+565.5 slice LUTs per PE with about 20 LUTs of fixed overhead. Had instances
+been merged or trimmed, the curve would have flattened and every number in this
+section would be meaningless.</p>
+
+<h3>4.2.2 / 4.2.3 — The sweep, both variants</h3>
+
+<figure>
+  <img src="img/f_pe_sweep.png" alt="PE array utilisation versus N_PE">
+  <figcaption><b>Figure 4.2</b> — Utilisation against N_PE for both variants,
+  with the 100 % ceiling marked. Only the Slice LUT panel reaches it; DSP,
+  flip-flops and block RAM are nowhere near. The sixth panel shows WNS.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Variant</th><th class="n">N_PE</th><th class="n">Slice LUT</th><th class="n">%</th><th class="n">LUT as mem</th><th class="n">FF %</th><th class="n">DSP %</th><th class="n">WNS (ns)</th><th class="n">Power (W)</th></tr>
+  <tr><td>DSP</td><td class="n">64</td><td class="n">36 104</td><td class="n">56.95</td><td class="n">7 221</td><td class="n">25.06</td><td class="n">26.67</td><td class="n">+0.038</td><td class="n">0.690</td></tr>
+  <tr><td>DSP</td><td class="n">80</td><td class="n">—</td><td class="n">69.85</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">−0.021</td><td class="n">0.825</td></tr>
+  <tr class="hi"><td>DSP</td><td class="n"><b>96</b></td><td class="n">—</td><td class="n">83.74</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">−0.219</td><td class="n">0.995</td></tr>
+  <tr class="bad"><td>DSP</td><td class="n">104</td><td colspan="6">placer failed — slice packing (see below)</td></tr>
+  <tr class="bad"><td>DSP</td><td class="n">128</td><td class="n">72 297</td><td class="n">114.03</td><td class="n">14 431</td><td class="n">50.12</td><td class="n">53.33</td><td colspan="2">DRC rejected</td></tr>
+  <tr><td>LUT</td><td class="n">1</td><td class="n">893</td><td class="n">1.41</td><td class="n">113</td><td class="n">0.44</td><td class="n">0</td><td class="n">−3.167</td><td class="n">0.135</td></tr>
+  <tr><td>LUT</td><td class="n">32</td><td class="n">27 591</td><td class="n">43.52</td><td class="n">3 613</td><td class="n">13.35</td><td class="n">0</td><td class="n">−4.135</td><td class="n">0.471</td></tr>
+  <tr><td>LUT</td><td class="n">64</td><td class="n">55 418</td><td class="n">87.41</td><td class="n">7 221</td><td class="n">26.69</td><td class="n">0</td><td class="n">−4.857</td><td class="n">0.851</td></tr>
+  <tr class="hi"><td>LUT</td><td class="n"><b>71</b></td><td class="n">60 928</td><td class="n">96.10</td><td class="n">8 010</td><td class="n">29.60</td><td class="n">0</td><td class="n">−8.700</td><td class="n">1.042</td></tr>
+</table>
+
+<h3>4.2.4 — The limiting resource, with the tool's own words</h3>
+
+<p>Two different failures at two different sizes, and both name the same
+resource.</p>
+
+<h4>At N_PE = 128 — a design-rule check, before the placer even runs</h4>
+<pre>ERROR: [DRC UTLZ-1] Resource utilization: Slice LUTs over-utilized in
+Top Level Design (This design requires more Slice LUTs cells than are
+available in the target device. This design requires 72297 of such cell
+types but only 63400 compatible sites are available in the target device.)
+ERROR: [Vivado_Tcl 4-23] Error(s) found during DRC. Placer not run.</pre>
+
+<h4>At N_PE = 104 — slice packing, which binds earlier than raw LUT count</h4>
+<pre>ERROR: [Place 30-487] The packing of instances into the device could not be
+obeyed. There are a total of 15850 slices in the device, of which 12027
+slices are available, however, the unplaced instances require 12464 slices.
+
+  Control sets: 3227
+  Luts: 60098 (combined) 64918 (total), available capacity: 63400
+  Flip flops: 51629, available capacity: 126800
+  NOTE: each slice can only accommodate 1 unique control set so FFs cannot
+        be packed to fully fill every slice</pre>
+
+<div class="q">
+  <div class="qq">Task 4.2.4 — Name the resource that limits the design.</div>
+  <p><b>Slices — that is, LUTs and their packing — and nothing else is close.</b>
+  At the point of failure DSP48E1 usage is 53 %, flip-flops 50 %, LUT-as-memory
+  76 % and block RAM exactly <b>0 %</b>. Only the slice/LUT line crosses 100 %.</p>
+  <p>The two messages say something slightly different and both matter. At
+  N_PE = 128 the raw LUT count alone exceeds the device, caught by DRC before
+  placement begins. At N_PE = 104 the LUT count still <em>fits</em>
+  (60 098 combined against 63 400) but the design cannot be <em>packed</em>:
+  3 227 control sets, and a slice can hold only one unique control set, so
+  flip-flops cannot be packed to fill every slice. The practical ceiling is
+  therefore set by packing, not by the datasheet LUT count — <b>96 PEs</b>
+  implement, 104 do not.</p>
+  <p><b>Maximum N_PE = 96</b> (DSP variant), at WNS −0.219 ns and 0.995 W.
+  The largest size that both fits <em>and</em> meets timing at 100 MHz is
+  <b>64</b>, at WNS +0.038 ns and 0.690 W.</p>
+</div>
+
+<h3>What a DSP48E1 is actually worth</h3>
+
+<p>The two variants differ only in where the multiply goes, so subtracting them
+isolates the cost of a 16 × 16 signed multiplier in fabric:</p>
+
+<pre class="plain">884.5 − 565.5  =  319 slice LUTs per multiplier</pre>
+
+<p>On this device that is the difference between roughly 96 PEs and roughly 71
+— and, because the LUT-multiplier variant never meets timing, between 100 MHz
+and about 70 MHz. Taking the largest size that both fits and meets timing for
+each, and applying the Lab 5 cycle formula (876 cycles for 768 MACs at S = 12,
+p = 4, E = 16, so 87.7 % utilisation):</p>
+
+<table>
+  <tr><th>Variant</th><th class="n">Max N_PE that fits</th><th class="n">Max that also meets 100 MHz</th><th class="n">Achievable clock</th><th class="n">Sustained throughput</th></tr>
+  <tr class="hi"><td>DSP48E1 multiply</td><td class="n">96</td><td class="n">64</td><td class="n">100 MHz</td><td class="n"><b>5.6 G MAC/s</b></td></tr>
+  <tr><td>LUT multiply</td><td class="n">≥ 71</td><td class="n">none</td><td class="n">≈ 67 MHz</td><td class="n"><b>3.8 G MAC/s</b></td></tr>
+</table>
+
+<p>A factor of <b>1.49×</b> in sustained throughput, bought with a hardened
+block.</p>
+
+<h4>The flip-flops the DSP swallowed</h4>
+
+<p>A second, smaller effect falls out of the same subtraction. Per PE the LUT
+variant uses 527.5 flip-flops and the DSP variant 496.3 — and at N_PE = 1 the
+figures are 558 and 526, a difference of <b>exactly 32</b>. That is not a
+rounding artefact: the PE pipelines both operands before the multiply
+(<code>product = x_r * w_r</code>, 16 bits each), and the DSP48E1 has its own
+A and B input registers, so 16 + 16 = 32 fabric flip-flops disappear into the
+block per PE. This is the same register-absorption behaviour the Lab 5 power
+work encountered, here quantified to the bit.</p>
+
+<h3>4.2.5 — The combined exploration</h3>
+
+<p>The brief asks: <em>if every PE needs a private 1 Ki × 16 scratchpad in BRAM,
+how many PEs fit now, and which resource limits the design?</em></p>
+
+<table>
+  <tr><th class="n">N_PE</th><th class="n">Slice LUT</th><th class="n">%</th><th class="n">LUT as mem</th><th class="n">BRAM tiles</th><th class="n">BRAM %</th><th>Result</th></tr>
+  <tr><td class="n">1</td><td class="n">589</td><td class="n">0.93</td><td class="n">113</td><td class="n">0.5</td><td class="n">0.37</td><td>fits</td></tr>
+  <tr><td class="n">64</td><td class="n">36 444</td><td class="n">57.48</td><td class="n">7 221</td><td class="n">32</td><td class="n">23.70</td><td>fits</td></tr>
+  <tr class="hi"><td class="n">96</td><td class="n">54 636</td><td class="n">86.18</td><td class="n">10 826</td><td class="n">48</td><td class="n">35.56</td><td>fits</td></tr>
+  <tr class="bad"><td class="n">112</td><td class="n">63 799</td><td class="n">100.63</td><td class="n">12 629</td><td class="n">56</td><td class="n">41.48</td><td>Slice LUTs over 100 % — will not fit</td></tr>
+</table>
+
+<p><b>The answer: still about 96, and still Slice LUTs.</b> Each private
+scratchpad costs exactly half a tile — 1024 × 16 = 16 384 useful bits in an
+18 432-bit RAMB18, η = 88.9 %, the Task 4.1 result again — so block RAM reaches
+only 41 % even at 112 PEs. Adding the scratchpads did not move the ceiling.</p>
+
+<div class="note">
+<b>Why it did not help, which is the more useful finding.</b> The scratchpad is
+added <em>beside</em> the PE; the PE's own 224 × 16 filter scratchpad stays
+where it was. At 224 entries deep it is below the depth at which Vivado will
+reach for a block RAM, so it is inferred as distributed RAM: 112.7 LUT-as-memory
+sites per PE. And 224 ÷ 32 = 7, so each bit needs seven 32-deep primitives and
+7 × 16 = <b>112</b> — matching the measurement almost exactly.
+<br><br>
+So the array spends LUTs on storage while 135 block RAM tiles sit untouched.
+Forcing that internal scratchpad into block RAM would test whether the ceiling
+moves past 96; it requires an RTL change and an FSM latency adjustment, because
+block RAM reads are synchronous, and is left as future work rather than
+attempted here.
+</div>
+
+<!-- ============================ METHOD / APPENDIX ============================ -->
+<h2 class="sec pb">Method notes and corrections <span class="tag">Appendix</span></h2>
+
+<h3>A measurement error found and corrected</h3>
+
+<p>The first version of the Task 4.2 sweep counted primitives with
+<code>get_cells</code> and reported <b>98.4 % LUT at N_PE = 128</b>. That
+number was wrong; the true figure from <code>report_utilization</code> is
+<b>114.0 %</b> — a design that does not fit, reported as one that comfortably
+does. Two independent errors pulled in opposite directions:</p>
+
+<ul>
+  <li><b>Two LUT5s pack into one LUT6 site</b>, so counting LUT <em>cells</em>
+  over-states logic LUTs: 62 395 cells against 57 866 sites at N_PE = 128.</li>
+  <li><b>Distributed RAM occupies LUT sites too</b>, and two RAMD32 share one
+  LUT6 — so counting <code>RAMD*</code>/<code>RAMS*</code> cells both
+  mis-scales and, worse, left those 14 431 sites out of the LUT total
+  altogether.</li>
+</ul>
+
+<p>Vivado's own DRC message at N_PE = 128 cites 72 297, which matches
+<code>report_utilization</code> and not the cell count — the tool arbitrates.
+Every utilisation figure in this report now comes from
+<code>report_utilization</code>, parsed by
+<code>scripts/parse_util_reports.py</code>. The lesson is short enough to
+state: <b><code>get_cells</code> is for finding things;
+<code>report_utilization</code> is for measuring them.</b> A cell is not a
+site.</p>
+
+<h3>On reading WNS</h3>
+
+<p>The DSP-variant WNS sequence is 0.570, 0.464, 0.385, 0.302, 0.008, 0.135,
+0.038 ns — it collapses towards zero and then hovers, non-monotonically, rather
+than declining smoothly. The explanation is that place-and-route is
+<b>constraint-driven, not optimisation-driven</b>: the tools work towards the
+10 ns target and stop once they reach it. A WNS of +0.008 ns therefore does not
+mean "nearly failing", it means "converged on the constraint", and the rise to
++0.135 ns at the next size is placement noise rather than a better circuit.</p>
+
+<p>The consequence, which also applies to the +2.139 ns reported for the block
+RAM design in §2.4: <b>headroom cannot be read off a WNS that the tool was told
+to hit.</b> Establishing a real F<sub>max</sub> requires tightening the period
+until WNS goes negative. This report therefore states only that the designs
+meet 100 MHz, and makes no claim about how much faster they could run.</p>
+
+<h3>Prediction before measurement</h3>
+
+<p>Where it was possible to predict a number before measuring it, that was done
+deliberately, because a prediction that fails is more informative than one that
+succeeds:</p>
+
+<table>
+  <tr><th>Quantity</th><th>Predicted</th><th>Measured</th><th>Verdict</th></tr>
+  <tr><td>BRAM cycles per access</td><td class="n">6.0 (Python model)</td><td class="n">6.0</td><td>confirmed, three ways</td></tr>
+  <tr><td>Task 4.1 efficiency, 10 points</td><td>from aspect-ratio table</td><td>—</td><td><b>10 of 10 correct</b></td></tr>
+  <tr><td>DDR2 cycles per write</td><td class="n">18.4 (chain simulation)</td><td class="n">18.000</td><td>within 2 %</td></tr>
+  <tr><td>DDR2 cycles per read</td><td class="n">31.2 (no refresh modelled)</td><td class="n">35.24</td><td>low, by the omitted refresh</td></tr>
+  <tr><td>PE array limiting resource</td><td>Slice LUTs</td><td>Slice LUTs / packing</td><td>confirmed</td></tr>
+  <tr class="bad"><td>PE array timing ceiling</td><td>WNS negative at N ≈ 70–80</td><td>met at every size that fitted</td><td><b>wrong</b> — see above</td></tr>
+</table>
+
+<h3>Repository contents</h3>
+
+<table>
+  <tr><th>Path</th><th>Contents</th></tr>
+  <tr><td><code>rtl/</code></td><td><code>bram.v</code>, <code>bram_if.v</code>, <code>mem_ctrl.v</code>, <code>bram_sweep_top.v</code>, <code>bram_power_top.v</code>, <code>ddr_if.v</code>, <code>ddr_sweep_top.v</code>, <code>ram2ddr_fixed.vhd</code>, <code>pe_array.v</code>, <code>eyeriss_rs_pe.v</code>, <code>eyeriss_rs_pe_lut.v</code></td></tr>
+  <tr><td><code>tb/</code></td><td><code>tb_bram.v</code>, <code>tb_mem_ctrl_bram.v</code>, <code>tb_power_bram.v</code>, <code>tb_ddr_chain.v</code>, <code>ddr_mig_model.v</code></td></tr>
+  <tr><td><code>constraints/</code></td><td>board I/O for each top level, plus <code>bram_ooc.xdc</code> and the CDC false paths. <b>No <code>ddr2_*</code> pins</b> — the MIG generates its own.</td></tr>
+  <tr><td><code>scripts/</code></td><td>init generators, the four Vivado sweep scripts, the board build, the power automation, the report parsers and the plotting scripts</td></tr>
+  <tr><td><code>sim/reports/</code></td><td>raw <code>.rpt</code> files for every utilisation, timing and power run, plus the verbatim failure messages</td></tr>
+  <tr><td><code>docs/</code></td><td>per-task results and how-to documents</td></tr>
+</table>
+
+<p class="small">Every figure in this report is reproducible from the scripts in
+the repository. The cycle-accurate model
+(<code>scripts/model_mem_ctrl.py</code>) runs without Vivado and reproduces the
+block RAM cycle counts in a few seconds.</p>
+
+</body>
+</html>

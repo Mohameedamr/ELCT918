@@ -1,0 +1,25 @@
+﻿variant=dsp mode=impl N_PE=104 -- detailed placer failure
+Copied verbatim from the Vivado 2020.1 GUI Tcl console log (C:\Users\alsaad\AppData\Roaming\Xilinx\Vivado\vivado.log),
+lines 5640..5659, sweep run: set argv {impl dsp {80 96 104 112}} started 2026-12-06 20:40.
+sweep_pe_array.tcl's catch only records the final [Common 17-69] wrapper (see fail_dsp_N104.txt).
+----------------------------------------------------
+Time (s): cpu = 00:06:35 ; elapsed = 00:04:13 . Memory (MB): peak = 3713.656 ; gain = 0.000
+Phase 3 Detail Placement | Checksum: 22b50d632
+
+Time (s): cpu = 00:06:36 ; elapsed = 00:04:14 . Memory (MB): peak = 3713.656 ; gain = 0.000
+ERROR: [Place 30-487] The packing of instances into the device could not be obeyed. There are a total of 15850 slices in the device, of which 12027 slices are available, however, the unplaced instances require 12464 slices. Please analyze your design to determine if the number of LUTs, FFs, and/or control sets can be reduced.
+
+Number of control sets and instances constrained to the design
+	Control sets: 3227
+	Luts: 60098 (combined) 64918 (total), available capacity: 63400 
+	Flip flops: 51629, available capacity: 126800
+	NOTE: each slice can only accommodate 1 unique control set so FFs cannot be packed to fully fill every slice
+
+
+ERROR: [Place 30-99] Placer failed with error: 'Detail Placement failed please check previous errors for details.'
+Please review all ERROR, CRITICAL WARNING, and WARNING messages during placement to understand the cause for failure.
+Ending Placer Task | Checksum: 14840bed7
+
+Time (s): cpu = 00:06:37 ; elapsed = 00:04:15 . Memory (MB): peak = 3713.656 ; gain = 0.000
+INFO: [Common 17-83] Releasing license: Implementation
+817 Infos, 23 Warnings, 0 Critical Warnings and 3 Errors encountered.

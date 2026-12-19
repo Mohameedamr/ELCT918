@@ -1,0 +1,5 @@
+n_pe,status,slice_lut,lut_pct,lut_logic,lut_mem,lutram_pct,ff,ff_pct,dsp,dsp_pct,bram_tiles,tiles_pct,wns_ns,power_w,note
+80,ok,44286,69.85,35261,9025,47.50,39718,31.32,80,33.33,0,0.00,-0.021,0.825,"timing not met at 100 MHz"
+96,ok,53090,83.74,42264,10826,56.98,47661,37.59,96,40.00,0,0.00,-0.219,0.995,"timing not met at 100 MHz"
+104,FAILED,,,,,,,,,,,,,,"ERROR: [Common 17-69] Command failed: Placer could not place all instances | "
+112,FAILED,,,,,,,,,,,,,,"ERROR: [Common 17-69] Command failed: Placer could not place all instances | "

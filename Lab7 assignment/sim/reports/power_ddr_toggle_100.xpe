@@ -1,0 +1,338 @@
+<?xml version="1.0"?>
+<POWERDATA author="Vivado Power Analysis" dataVersion="2020.1" design="ddr_sweep_top" designState="routed" date="Wed Dec  9 14:30:33 2026" pwrOpt="BRAMPwropt" activityLevel="vectorless">
+	<ENVIRONMENT>
+		<DEVICE part="xc7a100t" grade="commercial" package="csg324" speed="-1" process="typical" vid="No">
+		</DEVICE>
+		<VOLTAGESOURCES>
+			<SOURCE name="Vcco33" voltage="3.300000" icc="0.003500" iccq="0.004000" power="0.024751">
+			</SOURCE>
+			<SOURCE name="Vcco18" voltage="1.800000" icc="0.307186" iccq="0.004000" power="0.560135">
+			</SOURCE>
+			<SOURCE name="Vccbram" voltage="1.000000" icc="0.000000" iccq="0.000306" power="0.000306">
+			</SOURCE>
+			<SOURCE name="Vccint" voltage="1.000000" icc="0.080125" iccq="0.018448" power="0.098573">
+			</SOURCE>
+			<SOURCE name="Vccaux" voltage="1.800000" icc="0.290769" iccq="0.018446" power="0.556587">
+			</SOURCE>
+			<SOURCE name="Vccadc" voltage="1.800000" icc="0.000000" iccq="0.020000" power="0.036000">
+			</SOURCE>
+		</VOLTAGESOURCES>
+		<THERMAL>
+			<AMBIENT value="25.000000">
+			</AMBIENT>
+			<AIRFLOW value="250.000000">
+			</AIRFLOW>
+			<HEATSINK value="medium (Medium Profile)">
+			</HEATSINK>
+			<BOARDSELECTION value="medium (10&quot;x10&quot;)">
+			</BOARDSELECTION>
+			<BOARDLAYERS value="12to15 (12 to 15 Layers)">
+			</BOARDLAYERS>
+			<TSA value="4.600000">
+			</TSA>
+			<TJB value="5.700000">
+			</TJB>
+			<BOARDTEMP value="25.0 (C)">
+			</BOARDTEMP>
+			<JUNCTION value="30.8 (C)">
+			</JUNCTION>
+		</THERMAL>
+	</ENVIRONMENT>
+	<BLOCKDETAILS>
+		<BYTYPE>
+			<BLOCKTYPE name="Clocks">
+				<CLOCK name="CLK100MHZ" freq="100.000001" belFanout="1" sliceFanout="1" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000000">
+				</CLOCK>
+				<CLOCK name="u_clk/inst/clk_in1_clk_wiz_0" freq="100.000001" belFanout="1" sliceFanout="1" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000019" enableRate="1" bufType="I/O">
+				</CLOCK>
+				<CLOCK name="u_clk/inst/clk_out1" freq="200.000001" belFanout="17" sliceFanout="6" FoPerSite="2.833333" sliceEnableRate="0.882353" leafs="2.000000" hrows="1.000000" power="0.000883" enableRate="1" bufType="BUFG">
+				</CLOCK>
+				<CLOCK name="u_clk/inst/clk_out1_clk_wiz_0" freq="200.000001" belFanout="1" sliceFanout="1" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000126" enableRate="1" bufType="MMCM">
+				</CLOCK>
+				<CLOCK name="u_clk/inst/clk_out2" freq="100.000001" belFanout="342" sliceFanout="96" FoPerSite="3.562500" sliceEnableRate="0.390738" leafs="14.000000" hrows="2.000000" power="0.002419" enableRate="1" bufType="BUFG">
+				</CLOCK>
+				<CLOCK name="u_clk/inst/clk_out2_clk_wiz_0" freq="100.000001" belFanout="1" sliceFanout="1" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000063" enableRate="1" bufType="MMCM">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_ddr2_infrastructure/CLK" freq="149.999998" belFanout="3493" sliceFanout="977" FoPerSite="3.575230" sliceEnableRate="0.597405" leafs="29.000000" hrows="2.000000" power="0.021561" enableRate="1" bufType="BUFG">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_ddr2_infrastructure/clk_pll_i" freq="149.999998" belFanout="1" sliceFanout="1" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000094" enableRate="1" bufType="MMCM">
+				</CLOCK>
+				<CLOCK name="u_clk/inst/clkfbout_buf_clk_wiz_0" freq="100.000001" belFanout="1" sliceFanout="1" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="1.000000" power="0.000211" enableRate="1" bufType="BUFG">
+				</CLOCK>
+				<CLOCK name="u_clk/inst/clkfbout_clk_wiz_0" freq="100.000001" belFanout="1" sliceFanout="1" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000063" enableRate="1" bufType="MMCM">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_ddr2_infrastructure/freq_refclk" freq="599.999990" belFanout="7" sliceFanout="7" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000032" enableRate="1" bufType="PLL">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/u_ddr_mc_phy/ddr_phy_4lanes_0.u_ddr_phy_4lanes/ddr_byte_lane_A.ddr_byte_lane_A/iserdes_clkdiv" freq="74.999999" belFanout="9" sliceFanout="9" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000021" enableRate="1" bufType="PHASER_IN">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/u_ddr_mc_phy/ddr_phy_4lanes_0.u_ddr_phy_4lanes/ddr_byte_lane_C.ddr_byte_lane_C/iserdes_clkdiv" freq="74.999999" belFanout="9" sliceFanout="9" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000020" enableRate="1" bufType="PHASER_IN">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_ddr2_infrastructure/mem_refclk" freq="299.999995" belFanout="7" sliceFanout="7" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000016" enableRate="1" bufType="PLL">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/u_ddr_mc_phy/ddr_phy_4lanes_0.u_ddr_phy_4lanes/ddr_byte_lane_A.ddr_byte_lane_A/oserdes_clk" freq="299.999995" belFanout="18" sliceFanout="18" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000095" enableRate="1" bufType="PHASER_OUT">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/u_ddr_mc_phy/ddr_phy_4lanes_0.u_ddr_phy_4lanes/ddr_byte_lane_A.ddr_byte_lane_A/oserdes_clk_delayed" freq="299.999995" belFanout="2" sliceFanout="1" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000014" enableRate="1" bufType="PHASER_OUT">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/u_ddr_mc_phy/ddr_phy_4lanes_0.u_ddr_phy_4lanes/ddr_byte_lane_B.ddr_byte_lane_B/oserdes_clk" freq="299.999995" belFanout="12" sliceFanout="12" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000113" enableRate="1" bufType="PHASER_OUT">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/u_ddr_mc_phy/ddr_phy_4lanes_0.u_ddr_phy_4lanes/ddr_byte_lane_C.ddr_byte_lane_C/oserdes_clk" freq="299.999995" belFanout="18" sliceFanout="18" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000092" enableRate="1" bufType="PHASER_OUT">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/u_ddr_mc_phy/ddr_phy_4lanes_0.u_ddr_phy_4lanes/ddr_byte_lane_C.ddr_byte_lane_C/oserdes_clk_delayed" freq="299.999995" belFanout="2" sliceFanout="1" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000011" enableRate="1" bufType="PHASER_OUT">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/u_ddr_mc_phy/ddr_phy_4lanes_0.u_ddr_phy_4lanes/ddr_byte_lane_D.ddr_byte_lane_D/oserdes_clk" freq="299.999995" belFanout="11" sliceFanout="11" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000099" enableRate="1" bufType="PHASER_OUT">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/u_ddr_mc_phy/ddr_phy_4lanes_0.u_ddr_phy_4lanes/ddr_byte_lane_A.ddr_byte_lane_A/oserdes_clkdiv" freq="149.999998" belFanout="11" sliceFanout="11" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000051" enableRate="1" bufType="PHASER_OUT">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/u_ddr_mc_phy/ddr_phy_4lanes_0.u_ddr_phy_4lanes/ddr_byte_lane_B.ddr_byte_lane_B/oserdes_clkdiv" freq="149.999998" belFanout="13" sliceFanout="13" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000059" enableRate="1" bufType="PHASER_OUT">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/u_ddr_mc_phy/ddr_phy_4lanes_0.u_ddr_phy_4lanes/ddr_byte_lane_C.ddr_byte_lane_C/oserdes_clkdiv" freq="149.999998" belFanout="11" sliceFanout="11" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000049" enableRate="1" bufType="PHASER_OUT">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/u_ddr_mc_phy/ddr_phy_4lanes_0.u_ddr_phy_4lanes/ddr_byte_lane_D.ddr_byte_lane_D/oserdes_clkdiv" freq="149.999998" belFanout="11" sliceFanout="11" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000048" enableRate="1" bufType="PHASER_OUT">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_ddr2_infrastructure/pll_clk3" freq="149.999998" belFanout="1" sliceFanout="1" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="1.000000" power="0.000177" enableRate="1" bufType="BUFH">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_ddr2_infrastructure/pll_clk3_out" freq="149.999998" belFanout="1" sliceFanout="1" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000059" enableRate="1" bufType="PLL">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_ddr2_infrastructure/pll_clkfbout" freq="200.000001" belFanout="1" sliceFanout="1" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000000" enableRate="1" bufType="PLL">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_ddr2_infrastructure/sync_pulse" freq="18.750001" belFanout="7" sliceFanout="7" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000001" enableRate="1" bufType="PLL">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/u_ddr_mc_phy/ddr_phy_4lanes_0.u_ddr_phy_4lanes/ddr_byte_lane_A.ddr_byte_lane_A/A_rst_primitives_reg" freq="299.999995" belFanout="8" sliceFanout="8" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000135" enableRate="1" bufType="PHASER_IN">
+				</CLOCK>
+				<CLOCK name="u_ram/Inst_DDR/u_ddr_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/u_ddr_mc_phy/ddr_phy_4lanes_0.u_ddr_phy_4lanes/ddr_byte_lane_C.ddr_byte_lane_C/A_rst_primitives_reg" freq="299.999995" belFanout="8" sliceFanout="8" FoPerSite="1.000000" sliceEnableRate="0.000000" leafs="0.000000" hrows="0.000000" power="0.000133" enableRate="1" bufType="PHASER_IN">
+				</CLOCK>
+			</BLOCKTYPE>
+			<BLOCKTYPE name="LOGIC">
+				<LOGIC clock="Unclocked_or_HFN_instance" clockFreq="100.000001" clockFreq2="100.000001" toggleRate="11.204560" toggleRate2="5.673797" totalRate="1864.701248" name="clk_out2_clk_wiz_0" hierName="ddr_sweep_top/u_ctrl" writeRate="0.000000" enableRate="0.000000" fanout="2.304933" ru="6.466622" fanout2="2.366864" totalFanout="514.000000" fanoutRate="1114.074373" numNets="417" extNets="223" SMUX="12" carry4s="36" luts="168" logicCap="106792103" signalCap="58478.000000" power="0.000338" sp="0.000175">
+				</LOGIC>
+				<LOGIC clock="u_clk/inst/clk_out2" clockFreq="100.000001" clockFreq2="100.000001" toggleRate="9.200805" toggleRate2="15.428389" totalRate="1867.763499" name="clk_out2_clk_wiz_0" hierName="ddr_sweep_top/u_ctrl" writeRate="0.000000" enableRate="0.278707" fanout="2.256158" ru="9.554294" fanout2="2.190083" totalFanout="458.000000" fanoutRate="1134.766246" numNets="203" extNets="203" ffs="203" logicCap="6390000" signalCap="74992.000000" power="0.000042" sp="0.000239">
+				</LOGIC>
+				<LOGIC clock="Unclocked_or_HFN_instance" clockFreq="599.999990" clockFreq2="1.939854" toggleRate="0.323309" toggleRate2="1.939855" totalRate="3.879709" name="High_Fanout_Nets" hierName="ddr_sweep_top/u_ctrl" writeRate="0.000000" enableRate="1.000000" fanout="125.000000" ru="22.405493" fanout2="125.000000" totalFanout="250.000000" fanoutRate="221.906740" numNets="2" extNets="2" ffs="2" logicCap="90000" signalCap="10258.000000" power="0.000000" sp="0.000009">
+				</LOGIC>
+				<LOGIC clock="Unclocked_or_HFN_instance" clockFreq="100.000001" clockFreq2="100.000001" toggleRate="19.340694" toggleRate2="11.013373" totalRate="769.010491" name="clk_out2_clk_wiz_0" hierName="ddr_sweep_top/u_if" writeRate="0.000000" enableRate="0.000000" fanout="3.613636" ru="7.888676" fanout2="4.235294" totalFanout="159.000000" fanoutRate="1104.139287" numNets="76" extNets="44" carry4s="4" luts="42" logicCap="26884400" signalCap="16939.000000" power="0.000183" sp="0.000079">
+				</LOGIC>
+				<LOGIC clock="u_clk/inst/clk_out2" clockFreq="100.000001" clockFreq2="100.000001" toggleRate="4.103097" toggleRate2="8.022736" totalRate="361.072559" name="clk_out2_clk_wiz_0" hierName="ddr_sweep_top/u_if" writeRate="0.000000" enableRate="0.296080" fanout="2.602273" ru="9.079973" fanout2="4.088889" totalFanout="229.000000" fanoutRate="1098.472860" numNets="88" extNets="88" ffs="88" logicCap="2070000" signalCap="26339.000000" power="0.000008" sp="0.000088">
+				</LOGIC>
+				<LOGIC clock="Unclocked_or_HFN_instance" clockFreq="599.999990" clockFreq2="2.797666" toggleRate="0.466278" toggleRate2="2.797666" totalRate="2.797666" name="High_Fanout_Nets" hierName="ddr_sweep_top/u_if" writeRate="0.000000" enableRate="1.000000" fanout="44.000000" ru="21.205739" fanout2="44.000000" totalFanout="44.000000" fanoutRate="61.548644" numNets="1" extNets="1" ffs="1" logicCap="45000" signalCap="5232.000000" power="0.000000" sp="0.000007">
+				</LOGIC>
+				<LOGIC clock="Unclocked_or_HFN_instance" clockFreq="200.000001" clockFreq2="200.000001" toggleRate="6.181257" toggleRate2="12.500000" totalRate="12.500000" name="clk_out1_clk_wiz_0" hierName="ddr_sweep_top/u_ram" writeRate="0.000000" enableRate="0.000000" fanout="16.666667" ru="12.883582" fanout2="29.000000" totalFanout="50.000000" fanoutRate="362.500002" numNets="3" extNets="3" luts="3" logicCap="445500" signalCap="3865.000000" power="0.000008" sp="0.000032">
+				</LOGIC>
+				<LOGIC clock="Unclocked_or_HFN_instance" clockFreq="149.999998" clockFreq2="149.999998" toggleRate="8.266660" toggleRate2="8.057862" totalRate="20665.295021" name="clk_pll_i" hierName="ddr_sweep_top/u_ram" writeRate="0.000000" enableRate="0.000000" fanout="3.072283" ru="6.750584" fanout2="3.011569" totalFanout="5908.000000" fanoutRate="20072.001582" numNets="3646" extNets="1923" SMUX="6" carry4s="101" luts="2588" logicCap="1370458422" signalCap="636211.000000" power="0.006413" sp="0.002114">
+				</LOGIC>
+				<LOGIC clock="Unclocked_or_HFN_instance" clockFreq="299.999995" clockFreq2="299.999995" toggleRate="0.000000" toggleRate2="0.000000" totalRate="0.000000" name="oserdes_clk" hierName="ddr_sweep_top/u_ram" writeRate="0.000000" enableRate="0.000000" fanout="0.000000" ru="0.000000" fanout2="0.000000" totalFanout="0.000000" fanoutRate="0.000000" numNets="1" extNets="0" luts="0" logicCap="0" signalCap="0.000000" power="0.000000" sp="0.000000">
+				</LOGIC>
+				<LOGIC clock="Unclocked_or_HFN_instance" clockFreq="299.999995" clockFreq2="299.999995" toggleRate="0.000000" toggleRate2="0.000000" totalRate="0.000000" name="oserdes_clk_2" hierName="ddr_sweep_top/u_ram" writeRate="0.000000" enableRate="0.000000" fanout="0.000000" ru="0.000000" fanout2="0.000000" totalFanout="0.000000" fanoutRate="0.000000" numNets="1" extNets="0" luts="0" logicCap="0" signalCap="0.000000" power="0.000000" sp="0.000000">
+				</LOGIC>
+				<LOGIC clock="Unclocked_or_HFN_instance" clockFreq="299.999995" clockFreq2="299.999995" toggleRate="0.000000" toggleRate2="0.000000" totalRate="0.000000" name="oserdes_clk_3" hierName="ddr_sweep_top/u_ram" writeRate="0.000000" enableRate="0.000000" fanout="0.000000" ru="0.000000" fanout2="0.000000" totalFanout="0.000000" fanoutRate="0.000000" numNets="1" extNets="0" luts="0" logicCap="0" signalCap="0.000000" power="0.000000" sp="0.000000">
+				</LOGIC>
+				<LOGIC clock="u_ram/Inst_DDR/u_ddr_mig/u_ddr2_infrastructure/CLK" clockFreq="149.999998" clockFreq2="149.999998" toggleRate="2.669401" toggleRate2="6.520205" totalRate="58.726810" name="clk_pll_i" hierName="ddr_sweep_top/u_ram" writeRate="0.000000" enableRate="1.000000" fanout="4.000000" ru="1.109614" fanout2="4.000000" totalFanout="4.000000" fanoutRate="3.205433" numNets="11" extNets="1" SRL="11" logicCap="6360000" signalCap="171.000000" power="0.000014" sp="0.000000">
+				</LOGIC>
+				<LOGIC clock="u_ram/Inst_DDR/u_ddr_mig/u_ddr2_infrastructure/CLK" clockFreq="149.999998" clockFreq2="149.999998" toggleRate="1.694403" toggleRate2="4.885488" totalRate="1167.754375" name="clk_pll_i" hierName="ddr_sweep_top/u_ram" writeRate="0.240128" enableRate="0.000000" fanout="1.275862" ru="9.217881" fanout2="1.000000" totalFanout="296.000000" fanoutRate="722.516025" numNets="672" extNets="232" RAM="336" logicCap="194968996" signalCap="45635.000000" power="0.000345" sp="0.000119">
+				</LOGIC>
+				<LOGIC clock="u_clk/inst/clk_out1" clockFreq="200.000001" clockFreq2="200.000001" toggleRate="0.000000" toggleRate2="0.000000" totalRate="0.000000" name="clk_out1_clk_wiz_0" hierName="ddr_sweep_top/u_ram" writeRate="0.000000" enableRate="1.000000" fanout="1.000000" ru="8.492146" fanout2="0.000000" totalFanout="15.000000" fanoutRate="0.000000" numNets="15" extNets="15" ffs="15" logicCap="0" signalCap="4616.000000" power="0.000000" sp="0.000000">
+				</LOGIC>
+				<LOGIC clock="u_ram/Inst_DDR/u_ddr_mig/u_ddr2_infrastructure/CLK" clockFreq="149.999998" clockFreq2="149.999998" toggleRate="3.804905" toggleRate2="7.845469" totalRate="10349.340740" name="clk_pll_i" hierName="ddr_sweep_top/u_ram" writeRate="0.000000" enableRate="0.752441" fanout="4.759926" ru="10.887483" fanout2="6.065250" totalFanout="12947.000000" fanoutRate="56253.997196" numNets="2720" extNets="2720" ffs="2720" logicCap="65070000" signalCap="1259726.000000" power="0.000349" sp="0.004512">
+				</LOGIC>
+				<LOGIC clock="Unclocked_or_HFN_instance" clockFreq="599.999990" clockFreq2="73.639236" toggleRate="12.273206" toggleRate2="11.718750" totalRate="11.718750" name="Unassigned_Clock" hierName="ddr_sweep_top/u_ram" writeRate="0.000000" enableRate="0.000000" fanout="1.000000" ru="8.855742" fanout2="1.000000" totalFanout="1.000000" fanoutRate="35.156249" numNets="1" extNets="1" luts="1" logicCap="361700" signalCap="545.000000" power="0.000013" sp="0.000019">
+				</LOGIC>
+				<LOGIC clock="Unclocked_or_HFN_instance" clockFreq="599.999990" clockFreq2="10.841813" toggleRate="1.417813" toggleRate2="7.227875" totalRate="340.275015" name="High_Fanout_Nets" hierName="ddr_sweep_top/u_ram" writeRate="0.000000" enableRate="0.668232" fanout="68.300000" ru="21.655411" fanout2="68.765957" totalFanout="4098.000000" fanoutRate="17391.498190" numNets="60" extNets="60" ffs="60" logicCap="2475000" signalCap="307155.000000" power="0.000011" sp="0.001355">
+				</LOGIC>
+				<LOGIC clock="Unclocked_or_HFN_instance" clockFreq="100.000001" clockFreq2="100.000001" toggleRate="43.844230" toggleRate2="14.666076" totalRate="844.996178" name="clk_out2_clk_wiz_0" hierName="ddr_sweep_top" writeRate="0.000000" enableRate="0.000000" fanout="1.863636" ru="5.996174" fanout2="2.187500" totalFanout="41.000000" fanoutRate="182.704745" numNets="64" extNets="22" carry4s="10" luts="14" logicCap="7135000" signalCap="15388.000000" power="0.000056" sp="0.000070">
+				</LOGIC>
+				<LOGIC clock="u_clk/inst/clk_out2" clockFreq="100.000001" clockFreq2="100.000001" toggleRate="13.525668" toggleRate2="15.135867" totalRate="635.706407" name="clk_out2_clk_wiz_0" hierName="ddr_sweep_top" writeRate="0.000000" enableRate="1.000000" fanout="2.617021" ru="9.521842" fanout2="2.714286" totalFanout="123.000000" fanoutRate="768.444878" numNets="47" extNets="47" ffs="47" logicCap="1890000" signalCap="14405.000000" power="0.000014" sp="0.000094">
+				</LOGIC>
+				<LOGIC clock="Unclocked_or_HFN_instance" clockFreq="599.999990" clockFreq2="0.000000" toggleRate="0.000000" toggleRate2="0.000000" totalRate="0.000000" name="High_Fanout_Nets" hierName="ddr_sweep_top" writeRate="0.000000" enableRate="1.000000" fanout="293.000000" ru="24.502491" fanout2="0.000000" totalFanout="293.000000" fanoutRate="0.000000" numNets="1" extNets="1" ffs="1" logicCap="0" signalCap="10122.000000" power="0.000000" sp="0.000000">
+				</LOGIC>
+			</BLOCKTYPE>
+			<BLOCKTYPE name="MMCM">
+				<MMCM name="u_clk/inst/mmcm_adv_inst" clock="u_clk/inst/clk_in1_clk_wiz_0" clockFreq="100.000001" phaseShift="None" interpolators="1" divCounter="1" multCounter="10.000000" clock0Div="5" clock1Div="10" clock2Div="0" clock3Div="0" clock4Div="0" clock5Div="0" clock6Div="0" powerDownRate="0.000000" Vccint="0.000837" Vccaux="0.105720">
+				</MMCM>
+				<MMCM name="u_ram/Inst_DDR/u_ddr_mig/u_ddr2_infrastructure/gen_mmcm.mmcm_i" clock="u_ram/Inst_DDR/u_ddr_mig/u_ddr2_infrastructure/pll_clk3" clockFreq="149.999998" phaseShift="Dynamic" interpolators="1" divCounter="1" multCounter="7.000000" clock0Div="0" clock1Div="0" clock2Div="0" clock3Div="0" clock4Div="0" clock5Div="0" clock6Div="0" powerDownRate="0.000000" Vccint="0.000314" Vccaux="0.108354">
+				</MMCM>
+			</BLOCKTYPE>
+			<BLOCKTYPE name="PLL">
+				<PLL name="u_ram/Inst_DDR/u_ddr_mig/u_ddr2_infrastructure/plle2_i" clock="u_clk/inst/clk_out1" clockFreq="200.000001" divCounter="1" multCounter="6" clock0Div="2" clock1Div="4" clock2Div="64" clock3Div="8" clock4Div="8" clock5Div="1" powerDownRate="0.000000" Vccint="0.005474" Vccaux="0.105199">
+				</PLL>
+			</BLOCKTYPE>
+			<BLOCKTYPE name="IO">
+				<MODULE name="AN&lt;0:7&gt;" count="8">
+					<GROUPSUMMARY>
+						<IO name="AN&lt;0:7&gt;" clock="clk_out2_clk_wiz_0clk_out2_clk_wiz_0_1" clockFreq="100.000001" ioStandard="LVCMOS33_12_SLOW" bidis="0" inputs="0" outputs="8" signalRate="8.256147" toggleRate="8.256147" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="SDR" serdes="No" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="8" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000000" vccAux="0.000254" vcco="0.003596" vccoCurrent="0.001090" extTerm="NONE">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="BTNC" count="1">
+					<GROUPSUMMARY>
+						<IO name="BTNC" clock="clk_out2_clk_wiz_0clk_out2_clk_wiz_0_1" clockFreq="100.000001" ioStandard="LVCMOS33" bidis="0" inputs="1" outputs="0" signalRate="12.500000" toggleRate="12.500000" dataRate="SDR" serdes="No" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="RTT_NONE" outTerm="NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000004" vccAux="0.000000" vcco="0.000000" vccoCurrent="0.000000" extTerm="NONE">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="CA" count="1">
+					<GROUPSUMMARY>
+						<IO name="CA" clock="clk_out2_clk_wiz_0clk_out2_clk_wiz_0_1" clockFreq="100.000001" ioStandard="LVCMOS33_12_SLOW" bidis="0" inputs="0" outputs="1" signalRate="5.853111" toggleRate="5.853111" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="SDR" serdes="No" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000000" vccAux="0.000023" vcco="0.000319" vccoCurrent="0.000097" extTerm="NONE">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="CB" count="1">
+					<GROUPSUMMARY>
+						<IO name="CB" clock="clk_out2_clk_wiz_0clk_out2_clk_wiz_0_1" clockFreq="100.000001" ioStandard="LVCMOS33_12_SLOW" bidis="0" inputs="0" outputs="1" signalRate="0.317547" toggleRate="0.317547" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="SDR" serdes="No" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000000" vccAux="0.000001" vcco="0.000017" vccoCurrent="0.000005" extTerm="NONE">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="CC" count="1">
+					<GROUPSUMMARY>
+						<IO name="CC" clock="clk_out2_clk_wiz_0clk_out2_clk_wiz_0_1" clockFreq="100.000001" ioStandard="LVCMOS33_12_SLOW" bidis="0" inputs="0" outputs="1" signalRate="2.847575" toggleRate="2.847575" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="SDR" serdes="No" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000000" vccAux="0.000011" vcco="0.000155" vccoCurrent="0.000047" extTerm="NONE">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="CD" count="1">
+					<GROUPSUMMARY>
+						<IO name="CD" clock="clk_out2_clk_wiz_0clk_out2_clk_wiz_0_1" clockFreq="100.000001" ioStandard="LVCMOS33_12_SLOW" bidis="0" inputs="0" outputs="1" signalRate="5.945631" toggleRate="5.945631" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="SDR" serdes="No" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000000" vccAux="0.000023" vcco="0.000324" vccoCurrent="0.000098" extTerm="NONE">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="CE" count="1">
+					<GROUPSUMMARY>
+						<IO name="CE" clock="clk_out2_clk_wiz_0clk_out2_clk_wiz_0_1" clockFreq="100.000001" ioStandard="LVCMOS33_12_SLOW" bidis="0" inputs="0" outputs="1" signalRate="5.915248" toggleRate="5.915248" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="SDR" serdes="No" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000000" vccAux="0.000023" vcco="0.000322" vccoCurrent="0.000098" extTerm="NONE">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="CF" count="1">
+					<GROUPSUMMARY>
+						<IO name="CF" clock="clk_out2_clk_wiz_0clk_out2_clk_wiz_0_1" clockFreq="100.000001" ioStandard="LVCMOS33_12_SLOW" bidis="0" inputs="0" outputs="1" signalRate="6.168412" toggleRate="6.168412" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="SDR" serdes="No" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000000" vccAux="0.000024" vcco="0.000336" vccoCurrent="0.000102" extTerm="NONE">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="CG" count="1">
+					<GROUPSUMMARY>
+						<IO name="CG" clock="clk_out2_clk_wiz_0clk_out2_clk_wiz_0_1" clockFreq="100.000001" ioStandard="LVCMOS33_12_SLOW" bidis="0" inputs="0" outputs="1" signalRate="7.293978" toggleRate="7.293978" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="SDR" serdes="No" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000000" vccAux="0.000028" vcco="0.000397" vccoCurrent="0.000120" extTerm="NONE">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="CLK100MHZ" count="1">
+					<GROUPSUMMARY>
+						<IO name="CLK100MHZ" clock="CLK100MHZsys_clk_pin" clockFreq="100.000001" ioStandard="LVCMOS33" bidis="0" inputs="1" outputs="0" signalRate="200.000000" toggleRate="200.000000" dataRate="Clock" serdes="No" preEmphasis="No" ioDelay="No" ibufLowPower="Yes" inTerm="RTT_NONE" outTerm="NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000064" vccAux="0.000000" vcco="0.000000" vccoCurrent="0.000000" extTerm="NONE">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="CPU_RESETN" count="1">
+					<GROUPSUMMARY>
+						<IO name="CPU_RESETN" clock="clk_out2_clk_wiz_0clk_out2_clk_wiz_0_1" clockFreq="100.000001" ioStandard="LVCMOS33" bidis="0" inputs="1" outputs="0" signalRate="0.000000" toggleRate="0.000000" dataRate="SDR" serdes="No" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="RTT_NONE" outTerm="NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000000" vccAux="0.000000" vcco="0.000000" vccoCurrent="0.000000" extTerm="NONE">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="DP" count="1">
+					<GROUPSUMMARY>
+						<IO name="DP" clock="N/A" clockFreq="0.000000" ioStandard="LVCMOS33_12_SLOW" bidis="0" inputs="0" outputs="1" signalRate="0.000000" toggleRate="0.000000" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="ASYNC" serdes="No" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000000" vccAux="0.000000" vcco="0.000000" vccoCurrent="0.000000" extTerm="NONE">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="LED&lt;0:15&gt;" count="16">
+					<GROUPSUMMARY>
+						<IO name="LED&lt;0:15&gt;" clock="clk_out2_clk_wiz_0clk_out2_clk_wiz_0_1clk_pll_iclk_pll_i_1" clockFreq="149.999998" ioStandard="LVCMOS33_12_SLOW" bidis="0" inputs="0" outputs="16" signalRate="6.984695" toggleRate="4.846413" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="SDR" serdes="No" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="16" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000000" vccAux="0.000430" vcco="0.006085" vccoCurrent="0.001844" extTerm="NONE">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="SW&lt;0:5&gt;" count="6">
+					<GROUPSUMMARY>
+						<IO name="SW&lt;0:5&gt;" clock="clk_out2_clk_wiz_0clk_out2_clk_wiz_0_1" clockFreq="100.000001" ioStandard="LVCMOS33" bidis="0" inputs="6" outputs="0" signalRate="12.500000" toggleRate="12.500000" dataRate="SDR" serdes="No" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="RTT_NONE" outTerm="NONE" numHR="6" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000024" vccAux="0.000000" vcco="0.000000" vccoCurrent="0.000000" extTerm="NONE">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="SW&lt;8:9&gt;" count="2">
+					<GROUPSUMMARY>
+						<IO name="SW&lt;8:9&gt;" clock="clk_out2_clk_wiz_0clk_out2_clk_wiz_0_1" clockFreq="100.000001" ioStandard="LVCMOS18" bidis="0" inputs="2" outputs="0" signalRate="43.750000" toggleRate="12.500000" dataRate="SDR" serdes="No" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="RTT_NONE" outTerm="NONE" numHR="2" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000028" vccAux="0.000000" vcco="0.000000" vccoCurrent="0.000000" extTerm="NONE">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="ddr2_addr&lt;0:12&gt;" count="13">
+					<GROUPSUMMARY>
+						<IO name="ddr2_addr&lt;0:12&gt;" clock="oserdes_clk_1oserdes_clk_5" clockFreq="300.000000" ioStandard="SSTL18_II" bidis="0" inputs="0" outputs="13" signalRate="26.840459" toggleRate="8.946820" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="DDR" serdes="Yes" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="13" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.002034" vccAux="0.002889" vcco="0.346071" vccoCurrent="0.192262" extTerm="NP_VTT_50_FP_VTT_50">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="ddr2_ba&lt;0:2&gt;" count="3">
+					<GROUPSUMMARY>
+						<IO name="ddr2_ba&lt;0:2&gt;" clock="oserdes_clk_1oserdes_clk_5" clockFreq="300.000000" ioStandard="SSTL18_II" bidis="0" inputs="0" outputs="3" signalRate="19.808798" toggleRate="6.602933" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="DDR" serdes="Yes" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="3" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000455" vccAux="0.000492" vcco="0.079566" vccoCurrent="0.044204" extTerm="NP_VTT_50_FP_VTT_50">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="ddr2_cas_n" count="1">
+					<GROUPSUMMARY>
+						<IO name="ddr2_cas_n" clock="oserdes_clk_3oserdes_clk_7" clockFreq="300.000000" ioStandard="SSTL18_II" bidis="0" inputs="0" outputs="1" signalRate="21.623898" toggleRate="7.207966" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="DDR" serdes="Yes" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000153" vccAux="0.000179" vcco="0.026548" vccoCurrent="0.014749" extTerm="NP_VTT_50_FP_VTT_50">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="ddr2_ck_p[0]" count="1">
+					<GROUPSUMMARY>
+						<IO name="ddr2_ck_p[0]" clock="oserdes_clk_3oserdes_clk_7" clockFreq="300.000000" ioStandard="DIFF_SSTL18_II" bidis="0" inputs="0" outputs="1" signalRate="600.000000" toggleRate="100.000000" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="DDR" serdes="Yes" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000485" vccAux="0.009936" vcco="0.043200" vccoCurrent="0.024000" extTerm="NP_VTT_50_FP_VTT_50">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="ddr2_cke[0]" count="1">
+					<GROUPSUMMARY>
+						<IO name="ddr2_cke[0]" clock="oserdes_clk_3oserdes_clk_7" clockFreq="300.000000" ioStandard="SSTL18_II" bidis="0" inputs="0" outputs="1" signalRate="9.870021" toggleRate="3.290007" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="DDR" serdes="Yes" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000145" vccAux="0.000082" vcco="0.026383" vccoCurrent="0.014657" extTerm="NP_VTT_50_FP_VTT_50">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="ddr2_cs_n[0]" count="1">
+					<GROUPSUMMARY>
+						<IO name="ddr2_cs_n[0]" clock="oserdes_clk_3oserdes_clk_7" clockFreq="300.000000" ioStandard="SSTL18_II" bidis="0" inputs="0" outputs="1" signalRate="24.112928" toggleRate="8.037643" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="DDR" serdes="Yes" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000155" vccAux="0.000200" vcco="0.026583" vccoCurrent="0.014768" extTerm="NP_VTT_50_FP_VTT_50">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="ddr2_dm&lt;0:1&gt;" count="2">
+					<GROUPSUMMARY>
+						<IO name="ddr2_dm&lt;0:1&gt;" clock="oserdes_clk_2oserdes_clk_6" clockFreq="300.000000" ioStandard="SSTL18_II" bidis="0" inputs="0" outputs="2" signalRate="0.134344" toggleRate="0.044781" outputEnableRate="0.500000" outputLoad="0.000000" dataRate="DDR" serdes="Yes" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="2" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000276" vccAux="0.000002" vcco="0.026248" vccoCurrent="0.014582" extTerm="NP_VTT_50_FP_VTT_50">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="ddr2_dq&lt;0:15&gt;" count="16">
+					<GROUPSUMMARY>
+						<IO name="ddr2_dq&lt;0:15&gt;" clock="u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/u_ddr_mc_phy/ddr_phy_4lanes_0.u_ddr_phy_4lanes/ddr_byte_lane_C.ddr_byte_lane_C/iserdes_clku_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/u_ddr_mc_phy/ddr_phy_4lanes_0.u_ddr_phy_4lanes/ddr_byte_lane_C.ddr_byte_lane_C/iserdes_clk_1" clockFreq="300.000000" ioStandard="SSTL18_II" bidis="16" inputs="0" outputs="0" signalRate="300.000000" toggleRate="100.000000" outputEnableRate="0.111000" outputLoad="0.000000" dataRate="DDR" serdes="DDR3" preEmphasis="No" ioDelay="High_Perform" ibufLowPower="No" inTerm="UNTUNED_SPLIT_50" outTerm="RDRV_NONE_NONE" numHR="16" ibufDisable="1.000000" dcitermDisable="0.000000" vccInt="0.002244" vccAux="0.100224" vcco="0.344430" vccoCurrent="0.191350" extTerm="NP_VTT_50_FP_VTT_50">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="ddr2_dqs_n&lt;0:1&gt;" count="2">
+					<GROUPSUMMARY>
+						<IO name="ddr2_dqs_n&lt;0:1&gt;" clock="oserdes_clk_2oserdes_clk_6" clockFreq="300.000000" ioStandard="" bidis="0" inputs="0" outputs="0" signalRate="0.000000" toggleRate="0.000000" dataRate="DDR" serdes="Yes" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="NONE" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000210" vccAux="0.000000" vcco="0.000000" vccoCurrent="0.000000" extTerm="NONE">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="ddr2_dqs_p&lt;0:1&gt;" count="2">
+					<GROUPSUMMARY>
+						<IO name="ddr2_dqs_p&lt;0:1&gt;" clock="oserdes_clk_2oserdes_clk_6" clockFreq="300.000000" ioStandard="DIFF_SSTL18_II" bidis="2" inputs="0" outputs="0" signalRate="150.000000" toggleRate="50.000000" outputEnableRate="0.500000" outputLoad="0.000000" dataRate="DDR" serdes="Yes" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="UNTUNED_SPLIT_50" outTerm="RDRV_NONE_NONE" numHR="2" ibufDisable="1.000000" dcitermDisable="0.000000" vccInt="0.000485" vccAux="0.004968" vcco="0.068580" vccoCurrent="0.038100" extTerm="NP_VTT_50_FP_VTT_50">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="ddr2_odt[0]" count="1">
+					<GROUPSUMMARY>
+						<IO name="ddr2_odt[0]" clock="oserdes_clk_3oserdes_clk_7" clockFreq="300.000000" ioStandard="SSTL18_II" bidis="0" inputs="0" outputs="1" signalRate="12.069706" toggleRate="4.023235" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="DDR" serdes="Yes" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000146" vccAux="0.000100" vcco="0.026413" vccoCurrent="0.014674" extTerm="NP_VTT_50_FP_VTT_50">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="ddr2_ras_n" count="1">
+					<GROUPSUMMARY>
+						<IO name="ddr2_ras_n" clock="oserdes_clk_1oserdes_clk_5" clockFreq="300.000000" ioStandard="SSTL18_II" bidis="0" inputs="0" outputs="1" signalRate="20.998119" toggleRate="6.999373" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="DDR" serdes="Yes" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000152" vccAux="0.000174" vcco="0.026539" vccoCurrent="0.014744" extTerm="NP_VTT_50_FP_VTT_50">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+				<MODULE name="ddr2_we_n" count="1">
+					<GROUPSUMMARY>
+						<IO name="ddr2_we_n" clock="oserdes_clk_3oserdes_clk_7" clockFreq="300.000000" ioStandard="SSTL18_II" bidis="0" inputs="0" outputs="1" signalRate="20.333406" toggleRate="6.777802" outputEnableRate="1.000000" outputLoad="0.000000" dataRate="DDR" serdes="Yes" preEmphasis="No" ioDelay="No" ibufLowPower="No" inTerm="NONE" outTerm="RDRV_NONE_NONE" numHR="1" ibufDisable="0.000000" dcitermDisable="0.000000" vccInt="0.000152" vccAux="0.000168" vcco="0.026529" vccoCurrent="0.014739" extTerm="NP_VTT_50_FP_VTT_50">
+						</IO>
+					</GROUPSUMMARY>
+				</MODULE>
+			</BLOCKTYPE>
+			<BLOCKTYPE name="PHASER">
+				<PHASER name="u_ram/Inst_DDR/u_ddr_mig/u_memc_ui_top_std/mem_intfc0/ddr_phy_top0/u_ddr_mc_phy_wrapper/u_ddr_mc_phy/ddr_phy_4lanes_0.u_ddr_phy_4lanes/phaser_ref_i" phaserIn="2" phaserOut="4" inFifo="2" outFifo="4" fifoClk="149.999998" memClk="337.499995" vccint="0.021675" vccaux="0.083880">
+				</PHASER>
+			</BLOCKTYPE>
+			<BLOCKTYPE name="IOBANK">
+				<IOBANK numInternalVref="1" numDelayControl="1" numLVDSBanks="0">
+				</IOBANK>
+			</BLOCKTYPE>
+		</BYTYPE>
+	</BLOCKDETAILS>
+</POWERDATA>
+

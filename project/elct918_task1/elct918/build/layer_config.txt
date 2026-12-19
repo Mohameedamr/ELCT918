@@ -1,0 +1,9 @@
+// ELCT918 project - per-layer hardware constants
+// accumulator width = 20 bits
+// accumulator wraps; PE psums are row units (conv1: stride-4 polyphase, 3 taps)
+// name stride pad w_frac x_frac shift out_shift out_frac pool
+conv1 4 2 15 13 15 2 11 1
+conv2 1 2 13 11 15 0 9 1
+conv3 1 1 15 9 15 0 9 0
+conv4 1 1 15 9 14 0 10 0
+conv5 1 1 15 10 14 0 11 1

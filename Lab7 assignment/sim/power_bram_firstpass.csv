@@ -1,0 +1,11 @@
+memory,operation,pattern,pattern_name,total_w,dynamic_w,static_w,clocks_w,signals_w,logic_w,bram_w,io_w,confidence
+BRAM,write,0,zeros,0.104,0.020,0.085,0.002,0,0,0.016,0,High
+BRAM,write,1,ones,0.105,0.020,0.085,0.002,0.001,0,0.017,0,High
+BRAM,write,2,alt,0.105,0.020,0.085,0.002,0.001,0,0.017,0,High
+BRAM,write,3,55aa,0.105,0.020,0.085,0.002,0.001,0,0.017,0,High
+BRAM,write,4,lfsr,0.105,0.020,0.085,0.002,0.001,0,0.017,0,High
+BRAM,read,0,zeros,0.103,0.019,0.085,0.002,0,0,0.016,0,High
+BRAM,read,1,ones,0.103,0.019,0.085,0.002,0,0,0.016,0,High
+BRAM,read,2,alt,0.104,0.019,0.085,0.002,0,0,0.016,0,High
+BRAM,read,3,55aa,0.104,0.019,0.085,0.002,0,0,0.016,0,High
+BRAM,read,4,lfsr,0.104,0.019,0.085,0.002,0,0,0.016,0,High

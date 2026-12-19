@@ -1,0 +1,5 @@
+memory,operation,toggle_pct,static_prob,total_w,dynamic_w,static_w,clocks_w,signals_w,logic_w,bram_w,io_w,confidence
+BRAM,write,0,0.5,0.105,0.020,0.085,0.002,0,0,0.016,0,High
+BRAM,write,25,0.5,0.105,0.020,0.085,0.002,0.001,0,0.017,0,High
+BRAM,write,50,0.5,0.106,0.021,0.085,0.002,0.001,0,0.017,0,High
+BRAM,write,100,0.5,0.107,0.022,0.085,0.002,0.002,0,0.017,0,High

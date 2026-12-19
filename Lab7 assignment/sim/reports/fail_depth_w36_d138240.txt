@@ -1,0 +1,4 @@
+DATA_W=36 DEPTH=138240 (full) ADDR_W=18
+----------------------------------------------------
+ERROR: [Common 17-39] 'place_design' failed due to earlier errors.
+
