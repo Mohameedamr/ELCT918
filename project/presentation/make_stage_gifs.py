@@ -58,13 +58,15 @@ S['stage2_mapping']=('Stage 2 · Mapping: who computes what on the PE array',[
 ],ORANGE)
 S['stage3_one_pe']=('Stage 3 · One PE: one filter row slides over one image row',[
  ('Load filter (stays)','filter row = [1 2 1]  kept in the PE scratchpad'),
- ('Stream image row','[3 1 4 1 5 9 2]'),
- ('Window 1','1×3 + 2×1 + 1×4 = 9'),
- ('Window 2','1×1 + 2×4 + 1×1 = 10'),
- ('Window 3','1×4 + 2×1 + 1×5 = 11'),
- ('Windows 4, 5','20, 25'),
- ('Output psum row','[9 10 11 20 25]'),
- ('Reuse the same image','2nd filter [0 1 0] → [1 4 1 5 9]  (p filters per PE)'),
+ ('Stream image row','[1 2 3 4 5]  enters one value per cycle'),
+ ('Cycle 1','1 × 1 = 1          psum = 1'),
+ ('Cycle 2','2 × 2 = 4          psum = 5'),
+ ('Cycle 3','1 × 3 = 3          psum = 8   → output 1 = 8'),
+ ('Cycles 4–6','1×2 + 2×3 + 1×4    → output 2 = 12'),
+ ('Cycles 7–9','1×3 + 2×4 + 1×5    → output 3 = 16'),
+ ('PE output','[8 12 16]'),
+ ('Number sizes','16-bit inputs, 32-bit product >> shift, 16-bit psum'),
+ ('Why 16 bits is enough here','one PE adds only 3–11 products; big sums use 20 bits'),
 ],AQUA)
 S['stage4_engine']=('Stage 4 · PE array + conv engine: a whole layer',[
  ('ASSIGN','give each of the 8 array rows one (channel, filter row)'),
