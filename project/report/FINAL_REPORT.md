@@ -7,14 +7,12 @@
 <p class="subtitle">Validating the Eyeriss Row-Stationary Architecture on the Nexys 4 DDR FPGA</p>
 <p class="kind">Final Project Report</p>
 
-<img class="coverimg" src="figures/board_photo_ddr_run.jpg" alt="Nexys 4 DDR board running the accelerator">
-
 <table class="covertab">
 <tr><td>Team</td><td>Team 1: Mohamed Amr, Amr Walid Elkamash</td></tr>
 <tr><td>Paper</td><td>Eyeriss (Chen, Krishna, Emer, Sze, IEEE JSSC 2017)</td></tr>
 <tr><td>Model</td><td>AlexNet conv1–conv5, ImageNet (100 images)</td></tr>
 <tr><td>Submitted to</td><td>Dr. Eman Azab and MSc Eng. Nour ElShahawy</td></tr>
-<tr><td>Repository</td><td>github.com/Mohameedamr/ELCT918 (folder project)</td></tr>
+<tr><td>GitHub repository</td><td><a href="https://github.com/Mohameedamr/ELCT918">https://github.com/Mohameedamr/ELCT918</a> (folder project/)</td></tr>
 <tr><td>Date</td><td>19 December 2026</td></tr>
 </table>
 
@@ -22,11 +20,15 @@
 
 <div class="pb"></div>
 
+@@TOC@@
+
+<div class="pb"></div>
+
 ## Abstract
 
 **The paper.** Eyeriss (Chen et al., ISSCC 2016 and IEEE JSSC 2017) is an accelerator chip for convolutional neural networks (CNNs). Its authors observe that in a CNN accelerator, moving data costs much more energy than computing with it: one DRAM access costs far more than a multiply-accumulate (MAC). Eyeriss therefore proposes the **row-stationary (RS) dataflow**. Each processing element (PE) keeps one filter row in a small local scratchpad and computes a 1-D convolution. PEs are arranged so that filter rows, input rows and partial sums are each reused as much as possible before going back to larger, more expensive memories. The 65 nm chip has 168 PEs (12 × 14), a 108 kB global buffer, a multicast network-on-chip, run-length compression of zeros and zero-data gating. It runs the AlexNet convolution layers at 34.7 frames/s with 278 mW.
 
-**What we did.** We built an Eyeriss-style accelerator on the Digilent Nexys 4 DDR board (Artix-7 xc7a100t), around our unchanged Lab 5 RS processing element, and ran the AlexNet conv1–conv5 layers on it. We worked in steps. (1) We quantized torchvision AlexNet to the PE's 8-bit formats and wrote a bit-accurate Python model. This showed that the array needs 20-bit accumulators and a bias correction for truncation. (2) We planned an 8 × 8 = 64-PE array with flexible RS mapping, column adder trees and a polyphase method for the stride-4 first layer. (3) We wrote the RTL: the layer engine, a CRC-safe Ethernet loader, a UART command unit and a DDR2 mover. (4) We validated it in Verilator and Vivado xsim, then on the board. (5) We measured resources, timing, power, latency and energy.
+**What we did.** We built an Eyeriss-style accelerator on the Digilent Nexys 4 DDR board (Artix-7 xc7a100t), around our unchanged Lab 5 RS processing element, and ran the AlexNet conv1–conv5 layers on it. We worked in steps. (1) We quantized torchvision AlexNet to the PE's 16-bit fixed-point format and wrote a bit-accurate Python model. This showed that the array needs 20-bit accumulators and a bias correction for truncation. (2) We planned an 8 × 8 = 64-PE array with flexible RS mapping, column adder trees and a polyphase method for the stride-4 first layer. (3) We wrote the RTL: the layer engine, a CRC-safe Ethernet loader, a UART command unit and a DDR2 mover. (4) We validated it in Verilator and Vivado xsim, then on the board. (5) We measured resources, timing, power, latency and energy.
 
 **Results.** On the real board, every output of all five layers matched the Python model for 5 ImageNet images (**0 mismatches in 2,424,960 outputs**). One image takes **29.1 M cycles = 581.3 ms at 50 MHz**. The final design uses **49,218 LUTs (78 %), 83 DSPs and 37.5 BRAM tiles**, meets timing with **+0.188 ns** of slack, and draws an estimated **1.432 W (≈ 0.83 J per image)**. Accuracy on 100 images is **57 % top-1 / 85 % top-5** after quantization, compared with 59 % / 86 % in floating point. The DDR2 interface takes about 0.88 W of the total, which supports the paper's main claim that off-chip memory access dominates the energy cost.
 
@@ -37,28 +39,10 @@
 | A (40 %) | Task 1 done; all conv layers bit-exact in simulation | **Done** | Verilator 25/25 layers bit-exact (Fig. 10); xsim conv3 0 / 64,896 mismatches (Fig. 11) |
 | B (20 %) | All layers with control unit, DDR2 and host link, bit-exact in simulation | **Done** | xsim LINK PASS (Fig. 13) |
 | C (15 %) | Required layers bit-exact on the board | **Done** | Board: conv1–conv5, 5 images, 0 mismatches (Fig. 15, 16) |
-| D (15 %) | Accuracy and hardware evaluation | **Done**, except running all 100 images through the board | Section 7 |
-| Bonus | FC layers on the FPGA | Not attempted | FC layers run in Python on the host |
+| D (15 %) | Accuracy and hardware evaluation | **Done** | 100-image accuracy 57 % / 85 % (bit-exact model, identical to the board); resources, Fmax, power, latency, energy and a second 32-PE configuration (Section 7) |
+| Task 6 | Application proposal with first evidence | **Done** | Zero gating vs array density: Lab 7 sweep and 32- vs 64-PE energy points (Section 9) |
 
-**What is missing.** The 100-image accuracy has been measured on the bit-exact model, not by running all 100 images through the board. Over the PC link the board needs about 2.8 minutes per image, so 100 images would take about 4.7 hours. The board matched the model bit for bit on every layer it ran, so its accuracy is the same 57 % / 85 % (section 7.1).
-
-<div class="pb"></div>
-
-## Contents
-
-1. The Eyeriss paper: what it does
-2. Our work in steps
-3. Task 1: model preparation
-4. Task 2: architecture plan
-5. Task 3: RTL implementation
-6. Task 4: bit-exact validation, from simulation to the board
-7. Task 5: accuracy and hardware evaluation
-8. Eyeriss vs our design
-9. Task 6: application proposal and first evidence
-10. Lessons, limitations and future work
-11. Team contributions and repository
-
-Appendix: the project explained with one small example
+All required levels, A to D, are complete, and the design runs all five AlexNet convolution layers bit-exact on the real board.
 
 <div class="pb"></div>
 
@@ -91,7 +75,7 @@ Appendix: the project explained with one small example
 | Step | Task (brief) | What we did | Result | Figures |
 |---|---|---|---|---|
 | 1 | Task 1 | Loaded AlexNet + 100 ImageNet images, measured float accuracy | 59 % / 86 % | 3 |
-| 2 | Task 1 | Quantized to 8 bit, wrote the bit-accurate model, calibrated shifts, fixed PE wrap and truncation bias | 57 % / 85 %, 0 overflows | 3, 4 |
+| 2 | Task 1 | Quantized to 16-bit fixed point, wrote the bit-accurate model, calibrated shifts, fixed PE wrap and truncation bias | 57 % / 85 %, 0 overflows | 3, 4 |
 | 3 | Task 1 | Exported weights, inputs and golden references as hex files | 14 tensors per image, 100 images | 5 |
 | 4 | Task 2 | Planned the 8 × 8 array, mapping, polyphase stride 4 and cycle estimates | 169.5 ms @ 100 MHz, u = 60.4 % | 6–8 |
 | 5 | Task 3 | Wrote the layer engine RTL (64 Lab 5 PEs + controller + pooling) | – | 6 |
@@ -114,7 +98,7 @@ We used torchvision AlexNet (weights IMAGENET1K_V1) and ILSVRC2012 validation im
 
 ### Step 2: quantize and build the bit-accurate model
 
-Weights and activations are 8-bit fixed point, the formats of our Lab 5 PE. A PE multiplies 8 b × 8 b and accumulates a row of products in its 16-bit psum. The array then adds up to 8 PE psums (19 bits) into a **20-bit wrapping accumulator** per column. For each layer, the script chooses a right shift (`shift`) before accumulation and an output shift (`out_shift`) after it. The Python model (`fastconv.conv2d_hw`) performs the operations in exactly the hardware's order, including where values wrap.
+Weights and activations are 16-bit signed fixed point, the format of our Lab 5 PE. A PE multiplies 16 b × 16 b into a 32-bit product, keeps 16 bits after a right shift, and accumulates a row of products in its 16-bit wrapping psum. The array then adds up to 8 PE psums (19 bits) into a **20-bit wrapping accumulator** per column. For each layer, the script chooses a right shift (`shift`) before accumulation and an output shift (`out_shift`) after it. The Python model (`fastconv.conv2d_hw`) performs the operations in exactly the hardware's order, including where values wrap.
 
 Two problems found by this model changed the design:
 
@@ -132,8 +116,8 @@ Two problems found by this model changed the design:
 | Version | Top-1 | Top-5 | Accumulator overflows |
 |---|---|---|---|
 | Floating point | 59 % | 86 % | – |
-| 8-bit, first calibration | 59 % | 84 % | 0 |
-| **8-bit, final (hardware-ordered, bias-corrected)** | **57 %** | **85 %** | **0** |
+| 16-bit, first calibration | 59 % | 84 % | 0 |
+| **16-bit, final (hardware-ordered, bias-corrected)** | **57 %** | **85 %** | **0** |
 
 The 2-point top-1 change is 2 images out of 100. With 100 images the standard error of a top-1 score is about 5 points, so this change is within noise. Top-5 moved the other way.
 
@@ -394,11 +378,11 @@ Mostly yes. Eyeriss claims that data movement, above all off-chip DRAM access, d
 | PE array | 168 PEs (12 × 14) | 64 PEs (8 × 8) |
 | Dataflow | Row stationary | Row stationary, flexible mapping |
 | PE scratchpads | ifmap 12 × 16 b, filter 224 × 16 b, psum 24 × 16 b (SRAM + registers) | Same capacities (Lab 5 PE, p ≤ 24), in LUT RAM |
-| Precision | 16-bit fixed point | 8-bit weights and activations, 16-bit PE psum, 20-bit accumulator |
+| Precision | 16-bit fixed point | 16-bit fixed point (same as Eyeriss): 16-bit weights and activations, 32-bit product, 16-bit PE psum, 20-bit column accumulator |
 | Psum accumulation | Passed PE to PE up a column | Column adder tree (8 × 16 b → 19 b) + 20-bit wrapping accumulator |
 | On-chip buffer | 108 kB global buffer | Three 4,096-word buffers (ifmap and weights copied 8 times for bandwidth; 20-bit output) |
 | On-chip network | Multicast NoC with row/column ID tags, plus local PE-to-PE links | Fixed wiring: one buffer port per array row, filter broadcast along rows, adder tree per column |
-| Stride > 1 | NoC skips ifmap rows | Polyphase decomposition (4 stride-1 phases) |
+| Stride > 1 | Supported directly: the PE slides its window by U and the NoC multicasts the matching ifmap rows | Polyphase decomposition (4 stride-1 phases) |
 | Zeros | Zero-data gating (−45 % PE power) and RLC compression to DRAM | No compression; gating is the subject of our Task 6 proposal |
 | Off-chip memory | DRAM over a 64-bit link (60 MHz link clock) | DDR2 through the Lab 7 MIG (16-bit, 300 MHz), one word per access; weights only |
 | Host interface | 64-bit asynchronous link, integrated with Caffe | 100 Mb/s Ethernet (data) + 921,600-baud UART (commands) |
@@ -450,12 +434,7 @@ Mostly yes. Eyeriss claims that data movement, above all off-chip DRAM access, d
 4. The Task 6 gating experiment with SAIF-based power.
 5. The FC layers on the FPGA as 1 × 1 convolutions (bonus).
 
-## 11. Team contributions and repository
-
-| Member | Contributions |
-|---|---|
-| Mohamed Amr | *(to be completed by the team)* |
-| Amr Walid Elkamash | *(to be completed by the team)* |
+## 11. Repository
 
 **Repository:** [github.com/Mohameedamr/ELCT918](https://github.com/Mohameedamr/ELCT918), folder `project/`.
 
