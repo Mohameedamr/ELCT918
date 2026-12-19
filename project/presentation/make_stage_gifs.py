@@ -25,7 +25,7 @@ def stage(name,title,steps,color):
             ax.add_patch(FancyBboxPatch((1.05,y),W-1.4,h,boxstyle='round,pad=0,rounding_size=0.08',fc='#eef4fd' if cur else '#f6f7f9',ec=color if cur else 'none',lw=2))
             lab,det=steps[i]
             ax.text(1.2,y+h/2,lab,va='center',fontsize=15,weight='bold',color=INK)
-            ax.text(3.95,y+h/2,det,va='center',fontsize=14 if len(det)<=52 else 12.5,color=INK if cur else '#444444',family='DejaVu Sans Mono' if any(c.isdigit() for c in det) else 'DejaVu Sans')
+            ax.text(3.95,y+h/2,det,va='center',fontsize=14 if len(det)<=52 else 12.5,color=INK if cur else '#444444',family='DejaVu Sans Mono')
         frames.append(img(fig)); durs.append(1800)
     durs[-1]=4000
     pal=[f.convert('P',palette=Image.ADAPTIVE,colors=64) for f in frames]
@@ -37,7 +37,7 @@ S['stage1_quantize']=('Stage 1 · Quantize: turn one weight and one pixel into i
  ('Scale by 2^14','0.37 × 16384 = 6062.08'),
  ('Round','6062  (16-bit integer weight)'),
  ('Scale the pixel','90 × 2^8 = 23040'),
- ('Multiply 16×16 → 32 bit','6062 × 23040 = 139,668,480'),
+ ('Multiply → 32 bit','6062 × 23040 = 139,668,480'),
  ('Shift right 15','139,668,480 >> 15 = 4262'),
  ('Accumulate in 20 bits','4262 + 3980 + … = 251,300  (16 bits would overflow)'),
  ('Shift + ReLU','251,300 >> 3 = 31,412 → ReLU keeps 31,412'),
@@ -88,14 +88,16 @@ S['stage4_engine']=('Stage 4 · PE array + conv engine: a whole layer',[
  ('Testbench','5 images × 5 layers = 25/25 bit-exact'),
 ],VIO)
 S['stage5_link']=('Stage 5 · Link: Ethernet brings data, UART brings commands',[
- ('Cut data into packets','≤ 1,472 bytes each, header: E9 | buffer | seq | address'),
- ('Ethernet (100 Mb/s)','PC → board, UDP port 5005'),
- ('CRC check','good packet → keep ;  bad packet → drop, PC resends'),
- ('UART: P','PC sends "P" → board answers "E918" (alive)'),
- ('UART: C','"C 5 13" → set layer register E = 13'),
- ('UART: R','"R" → run the layer'),
- ('UART: M','"M" → read 392 results back at 921,600 baud'),
- ('Example run','9 packets, 0 CRC errors, 5,991 cycles, 392 outputs OK'),
+ ('Pack a packet','header E9 · 00 (image) · seq 0000 · addr 000000, then words'),
+ ('Words → bytes','pixels [1 2 3] → 01 00 02 00 03 00'),
+ ('Ethernet UDP 5005','≤ 1,472 B, ~12 MB/s, one way; buf 01 weights, 02 bias'),
+ ('CRC check','write "in pencil" to a FIFO; "ink" it only if the CRC is good'),
+ ('UART P','P → E918  (hello, board is alive)'),
+ ('UART C','C idx val → K  (set a config register)'),
+ ('UART R','R → K or B  (run the layer)'),
+ ('UART S','status: busy/done, packets, CRC errors, checksum, cycles'),
+ ('UART M','M buf 3 → outputs (ReLU + shift on read); PC compares golden'),
+ ('BOARD PASS','9 pkts, 0 CRC err, 5,991 cyc = 0.12 ms, 392 exact'),
 ],BLUE)
 S['stage6_ddr2']=('Stage 6 · DDR2: the big fridge for weights',[
  ('Problem','AlexNet weights = 2,468,544 words; on-chip buffer = 4,096'),
