@@ -40,7 +40,7 @@
 | B (20 %) | All layers with control unit, DDR2 and host link, bit-exact in simulation | **Done** | xsim LINK PASS (Fig. 13) |
 | C (15 %) | Required layers bit-exact on the board | **Done** | Board: conv1–conv5, 5 images, 0 mismatches (Fig. 15, 16) |
 | D (15 %) | Accuracy and hardware evaluation | **Done** | 100-image accuracy 57 % / 85 % (bit-exact model, identical to the board); resources, Fmax, power, latency, energy and a second 32-PE configuration (Section 7) |
-| Task 6 | Application proposal with first evidence | **Done** | Zero gating vs array density: Lab 7 sweep and 32- vs 64-PE energy points (Section 9) |
+| Task 6 | Application proposal with first evidence | **Done** | Zero gating vs array density, with evidence from our final design: 46 % zero MACs, power by block, 32- vs 64-PE energy (Section 9) |
 
 All required levels, A to D, are complete, and the design runs all five AlexNet convolution layers bit-exact on the real board.
 
@@ -86,7 +86,7 @@ All required levels, A to D, are complete, and the design runs all five AlexNet 
 | 10 | Task 3 | Added DDR2 (Lab 7 MIG + our mover) and tiling | 4.9 MB of weights in DDR2 | 9 |
 | 11 | Task 4 | Ran all AlexNet conv layers on the board, 5 images | Level C: 0 mismatches | 15–17 |
 | 12 | Task 5 | Resources, timing, power, latency, energy, 32-PE configuration | Level D | 18–23 |
-| 13 | Task 6 | Zero gating vs array density proposal, first evidence | First two curve points | 24 |
+| 13 | Task 6 | Zero gating vs array density proposal, evidence from our final design | 46 % zero MACs; 30 % less energy with 64 PEs | 24 |
 
 <div class="pb"></div>
 
@@ -403,13 +403,33 @@ Mostly yes. Eyeriss claims that data movement, above all off-chip DRAM access, d
 
 ## 9. Task 6: application proposal and first evidence
 
-**Approved proposal: zero gating vs array density on FPGAs.** The application is solar- or battery-powered edge vision, where energy per inference is the binding limit. Eyeriss saves energy by gating PEs on zero inputs. On an FPGA, however, per-PE clock-enable gating creates a separate control set in every PE, and flip-flops from different control sets cannot share a slice. This limits how many PEs can be placed. If static power dominates, finishing sooner with more PEs may save more energy than gating does.
+**Proposal: zero gating vs array density for battery-powered edge vision, built on our accelerator.**
 
-**First evidence.**
+**The application.** A camera node powered by a battery or a small solar panel, for example a farm or wildlife sensor, that classifies what it sees with AlexNet-style convolution layers. Speed is not critical; the binding limit is **energy per image**.
 
-- In our Lab 7 sweep (Fig. 24), the array met 100 MHz up to 64 PEs, implemented at 96 PEs, and failed at 104 PEs on slice packing with 3,227 control sets. At that point DSP use was only 53 % and BRAM 0 %, so slice packing, not arithmetic, set the limit.
-- In this project, the 32- vs 64-PE comparison (section 7.6) gives the first two points of the energy-versus-array-size curve: the larger array uses 30 % less energy per layer.
-- For the full 64-PE design, Vivado's vectorless estimate gives 80 % dynamic and 20 % static power. The single PE measured in Lab 7 was 88 % static. The next step is a SAIF-based power run, with gating on and off (the Lab 5 PE's `cfg_gate_en`), to locate the crossover array size.
+**Why our accelerator suits it.** We already have every piece the study needs, working and measured on the board:
+
+- a 64-PE row-stationary array built from the Lab 5 PE, which has a zero-gating input (`cfg_gate_en`): when an ifmap value is zero, its zero flag stops the filter scratchpad read, holds the multiplier inputs and skips the psum write;
+- a `ROWS` parameter that builds the same design with 32 or 64 PEs;
+- all five AlexNet conv layers bit-exact on the board with DDR2, with a measured cost of **581 ms and about 0.83 J per image** at 1.432 W;
+- the bit-exact Python model, which gives the real activations of 100 ImageNet images.
+
+**What we would change.** Turn gating on and off in our 64-PE engine, sweep the array size with `ROWS`, and measure energy per image for each case with real switching activity.
+
+**First evidence from our final design.**
+
+| Evidence (from this project) | Result | What it tells us |
+|---|---|---|
+| Zeros in the real layer inputs (bit-exact model, 100 images) | conv2 20.5 %, conv3 48.6 %, conv4 82.6 %, conv5 79.3 % zeros; **46.2 %** of all 655.6 M MACs have a zero input | Gating could skip almost half of the multiplies |
+| Power by block (final build, Vivado) | 64 PEs 0.205 W (14 %), DDR2 interface 0.920 W (64 %), total 1.432 W | The PEs are a small part of the total power |
+| Upper bound of gating on the whole system | 0.46 × 0.205 W ≈ 0.09 W, about **6–7 %** of the total (≈ 0.05 J of 0.83 J per image) | On the full system, gating alone saves little |
+| 32 vs 64 PEs (same layer, 50 MHz, no DDR2) | 11,075 cycles × 0.402 W = **89.0 µJ** vs 5,991 cycles × 0.513 W = **61.6 µJ** | More PEs finish sooner and use **30 % less energy** |
+
+**Hypothesis.** On an FPGA, per-PE gating gives every PE its own clock-enable control set. Flip-flops of different control sets cannot share a slice, so gating limits how many PEs fit (in Lab 7, 104 PEs failed on slice packing with 3,227 control sets while DSP use was only 53 %). Our evidence shows that most of the power is paid for the whole time the system runs (DDR2, clocks, static), so **finishing sooner with more PEs saves more energy than gating zeros**, at least above some array size N.
+
+**Planned experiment.** (1) Simulate real AlexNet layers and save a SAIF activity file. (2) Run Vivado power with gating on and off. (3) Repeat for 16, 32, 64 and the largest array that fits. (4) Plot energy per image against array size for both cases and find the crossover N. The vectorless estimates above are low-confidence, so the SAIF run is the key step.
+
+**What would make it publishable.** A measured crossover N, explained by control sets and the split between always-paid and switching power, gives FPGA designers a simple rule: gate below N PEs, add PEs above N. Our real board results and the measured zero statistics make it a complete case study.
 
 ![Figure 24](figures/lab7_pe_sweep.png)
 
