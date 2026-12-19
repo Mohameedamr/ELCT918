@@ -66,7 +66,7 @@ S['stage3_one_pe']=('Stage 3 · One PE: one filter row slides over one image row
  ('Cycles 7–9','1×3 + 2×4 + 1×5    → output 3 = 16'),
  ('PE output','[8 12 16]'),
  ('Number sizes','16-bit inputs, 32-bit product >> shift, 16-bit psum'),
- ('Why 16 bits is enough here','one PE adds only 3–11 products; big sums use 20 bits'),
+ ('Why 16 bits is OK','one PE adds only 3–11 products; big sums use 20 bits'),
 ],AQUA)
 S['stage4_engine']=('Stage 4 · PE array + conv engine: a whole layer',[
  ('ASSIGN','give each of the 8 array rows one (channel, filter row)'),
