@@ -9,3 +9,6 @@
 *.str
 __pycache__/
 *.wdb
+
+# ImageNet images: licence forbids redistribution; re-download with get_imagenet_val100.py
+imagenet_val100/
